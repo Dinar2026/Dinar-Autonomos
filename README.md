@@ -1,4 +1,4 @@
-# DINAR AUTÓNOMOS — v2.0.2
+# DINAR AUTÓNOMOS — v2.0.4
 
 Calculadora local para estimar cuánto dinero queda disponible a un trabajador autónomo en España, después de gastos de actividad, cotización RETA e IRPF incremental estimado.
 
@@ -171,9 +171,23 @@ Las categorías de ingresos y gastos del desglose siguen seleccionables porque s
 - Versión de carpeta, ZIP, package.json, README y pie de la aplicación: 2.0.1.
 
 
-## v2.0.2 — activación persistente y fecha de inicio simplificada
+## v2.0.4 — activación persistente y fecha de inicio simplificada
 
 - La casilla principal de inicio de actividad es la fuente de verdad para la vía de confirmación manual. Si se restaura marcada desde el almacenamiento local y no hay datos de inicio en Parámetros, la confirmación manual se reconstruye automáticamente; no depende de un campo oculto que pudiera perderse al recargar.
 - La vía de Parámetros sigue requiriendo que se completen los datos de elegibilidad.
 - La fecha de inicio solicita solo mes y año (`input type=month`); el motor valida el formato `AAAA-MM`.
-- Versión de carpeta, ZIP, package.json, README y pie de la aplicación: 2.0.2.
+- Versión de carpeta, ZIP, package.json, README y pie de la aplicación: 2.0.4.
+
+
+## v2.0.4
+- Selector explícito de mes y año para el inicio de actividad.
+- Recalculo de elegibilidad de la reducción por inicio en cada actualización, además de los eventos de los campos.
+- Mensaje de elegibilidad visible aunque la reducción no se pueda aplicar.
+
+
+## v2.0.4 — corrección definitiva de activación manual de inicio de actividad
+
+- La casilla de Calculadora activa la reducción manualmente sin requerir datos de Parámetros.
+- Al activarla se limpian también los selectores visibles de mes y año, evitando que el siguiente render reconstruya una fecha y anule la confirmación manual.
+- El motor recibe la confirmación manual desde el estado explícito, no deduciéndola de que los campos estén vacíos.
+- La vía de Parámetros sigue siendo opcional y realiza su propia comprobación de requisitos.

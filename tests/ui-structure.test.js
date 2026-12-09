@@ -141,7 +141,9 @@ test('startup reduction has a synchronized parameter toggle and manual calculato
   assert.match(app, /syncStartupControls\('quick'\)/);
   assert.match(app, /syncStartupControls\('parameter'\)/);
   assert.match(app, /syncStartupControls\('details'\)/);
-  assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && !\$\('irpfStartDate'\)\.value && !\$\('irpfFirstPositiveYear'\)\.value/);
+  assert.match(app, /\$\('irpfStartMonth'\)\.value=''; \$\('irpfStartYear'\)\.value='';/);
+  assert.match(app, /\$\('irpfStartupManual'\)\.value='yes'/);
+  assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && \$\('irpfStartupManual'\)\.value === 'yes'/);
 });
 
 
@@ -151,7 +153,20 @@ test('startup reduction quick checkbox is authoritative and parameter checkbox i
   const html = await fs.readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(app, /applyStartupReduction:\$\('irpfApplyStartup'\)\.checked/);
   assert.doesNotMatch(app, /applyStartupReduction:\$\('irpfApplyStartup'\)\.checked && \$\('irpfStartupEnabled'\)\.checked/);
-  assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && !\$\('irpfStartDate'\)\.value && !\$\('irpfFirstPositiveYear'\)\.value/);
+  assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && \$\('irpfStartupManual'\)\.value === 'yes'/);
   assert.match(html, /id="irpfStartupEnabled" type="checkbox" disabled/);
-  assert.match(html, /id="irpfStartDate" min="2013-01" type="month"/);
+  assert.match(html, /id="irpfStartMonth"/);
+  assert.match(html, /id="irpfStartYear"/);
+  assert.match(html, /id="irpfStartDate" type="hidden"/);
+});
+
+test('startup eligibility is recalculated from parameter fields on every UI update and uses month/year selectors', async () => {
+  const fs = await import('node:fs/promises');
+  const app = await fs.readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  const html = await fs.readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(app, /if \(\$\('irpfStartupManual'\)\.value !== 'yes'\) \{ updateStartupDateValue\(\); syncStartupControls\('details'\); \}/);
+  assert.match(app, /function updateStartupDateValue\(\)/);
+  assert.match(html, /id="irpfStartMonth"/);
+  assert.match(html, /id="irpfStartYear"/);
+  assert.match(html, /Selecciona el mes y el año en los desplegables/);
 });
