@@ -159,3 +159,13 @@ Las categorías de ingresos y gastos del desglose siguen seleccionables porque s
 - Introducir datos de inicio en Parámetros activa ambas casillas y utiliza la comprobación de elegibilidad con los datos aportados.
 - Desactivar cualquiera de los selectores desactiva la reducción en ambos lugares.
 - Si faltan datos en la vía de comprobación, no se aplica automáticamente.
+
+
+## v2.0.1 — corrección definitiva de activación de reducción por inicio
+
+- La casilla de Calculadora es la vía de activación manual: al marcarla, el motor aplica la reducción sin exigir que se rellenen los datos opcionales de Parámetros. Se interpreta como declaración del usuario de que cumple los requisitos legales y se mantiene el aviso de comprobación.
+- La activación manual ya no depende de que el checkbox de Parámetros esté marcado; se elimina la doble condición que provocaba el estado «No solicitada».
+- La vía de Parámetros es independiente: solo activa ambas casillas cuando fecha de inicio, año del primer rendimiento positivo, actividad previa y antiguo empleador permiten superar las comprobaciones del motor.
+- El checkbox de Parámetros pasa a ser informativo y se actualiza automáticamente; no constituye una tercera vía de activación manual.
+- Al marcar la casilla principal se limpian los datos de inicio anteriores para evitar contradicciones.
+- Versión de carpeta, ZIP, package.json, README y pie de la aplicación: 2.0.1.

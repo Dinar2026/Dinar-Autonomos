@@ -143,3 +143,14 @@ test('startup reduction has a synchronized parameter toggle and manual calculato
   assert.match(app, /syncStartupControls\('details'\)/);
   assert.match(app, /startupManualConfirmation:\$\('irpfStartupManual'\)\.value==='yes'/);
 });
+
+
+test('startup reduction quick checkbox is authoritative and parameter checkbox is display-only', async () => {
+  const fs = await import('node:fs/promises');
+  const app = await fs.readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  const html = await fs.readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(app, /applyStartupReduction:\$\('irpfApplyStartup'\)\.checked/);
+  assert.doesNotMatch(app, /applyStartupReduction:\$\('irpfApplyStartup'\)\.checked && \$\('irpfStartupEnabled'\)\.checked/);
+  assert.match(app, /startupManualConfirmation:\$\('irpfStartupManual'\)\.value==='yes'/);
+  assert.match(html, /id="irpfStartupEnabled" type="checkbox" disabled/);
+});

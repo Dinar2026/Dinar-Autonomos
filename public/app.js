@@ -2,7 +2,7 @@ import { calculateFinancials, calculateNetAvailable } from './engines/financial.
 import { calculateActivityTaxBasis } from './engines/activity-tax.js';
 import { calculateExpenseRule } from './engines/expense-rules.js';
 import { calculateAssetAmortization, getAmortizationCategories } from './engines/amortization.js';
-import { calculateIncrementalIrpf } from './engines/irpf/core.js';
+import { calculateIncrementalIrpf, calculateStartupReduction } from './engines/irpf/core.js';
 import { calculateVatLedger } from './engines/vat.js';
 import { validateProfile } from './engines/profile.js';
 import { incomeCategories, expenseCategories, deductionStatuses, incomeOperationTypes } from './engines/catalog.js';
@@ -369,7 +369,7 @@ function updateIrpf() {
       activityNetBeforeDifficultExpenses:Number($('irpfActivityBefore').value),
       applyDifficultExpenses:true,
       activityNet:Number($('irpfActivityBefore').value),
-      applyStartupReduction:$('irpfApplyStartup').checked && $('irpfStartupEnabled').checked, startupManualConfirmation:$('irpfStartupManual').value==='yes', activityStartDate:$('irpfStartDate').value,
+      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfStartupManual').value==='yes', activityStartDate:$('irpfStartDate').value,
       firstPositiveYear:$('irpfFirstPositiveYear').value, previousYearActivity:$('irpfPreviousActivity').value,
       formerEmployerShareOver50:$('irpfFormerEmployer').value==='no'?false:$('irpfFormerEmployer').value==='yes'?true:null, priorActivityReductions:number('irpfPriorActivityReductions'), otherGeneralIncome:number('irpfOtherGeneral'), generalBaseReductions:number('irpfGeneralBaseReductions'), savingsBase:number('irpfSavings'),
       stateMinimum:number('irpfStateMinimum'), autonomousMinimum:number('irpfAutonomousMinimum'),
@@ -478,18 +478,43 @@ function updateProfile() {
 }
 function syncStartupControls(source) {
   const quick=$('irpfApplyStartup'), parameter=$('irpfStartupEnabled');
-  const fields=['irpfStartDate','irpfFirstPositiveYear','irpfPreviousActivity','irpfFormerEmployer','irpfPriorActivityReductions'];
-  const hasDetails=Boolean($('irpfStartDate').value || $('irpfFirstPositiveYear').value || $('irpfPreviousActivity').value!=='unknown' || $('irpfFormerEmployer').value!=='unknown' || Number($('irpfPriorActivityReductions').value)>0);
-  if(source==='quick' && quick.checked) {
-    fields.forEach(id=>{ const el=$(id); if(el.tagName==='SELECT') el.value='unknown'; else el.value=''; });
-    $('irpfPriorActivityReductions').value='0'; $('irpfStartupManual').value='yes'; parameter.checked=true;
-  } else if(source==='quick' && !quick.checked) {
-    parameter.checked=false; $('irpfStartupManual').value='no';
-  } else if(source==='parameter') {
-    quick.checked=parameter.checked; $('irpfStartupManual').value=parameter.checked && !hasDetails ? 'yes' : 'no';
-  } else if(source==='details') {
-    if(hasDetails) { parameter.checked=true; quick.checked=true; $('irpfStartupManual').value='no'; }
-    else if(!parameter.checked) { quick.checked=false; $('irpfStartupManual').value='no'; }
+  const detailIds=['irpfStartDate','irpfFirstPositiveYear','irpfPreviousActivity','irpfFormerEmployer'];
+  if(source==='quick') {
+    if(quick.checked) {
+      // La selección expresa del usuario en Calculadora es una confirmación manual.
+      // Los datos de parámetros dejan de intervenir y se limpian para evitar contradicciones.
+      $('irpfStartDate').value=''; $('irpfFirstPositiveYear').value='';
+      $('irpfPreviousActivity').value='unknown'; $('irpfFormerEmployer').value='unknown';
+      $('irpfPriorActivityReductions').value='0';
+      $('irpfStartupManual').value='yes';
+      parameter.checked=true;
+    } else {
+      $('irpfStartupManual').value='no';
+      parameter.checked=false;
+    }
+    return;
+  }
+  if(source==='details') {
+    // La vía de Parámetros solo se activa cuando todos los requisitos declarativos
+    // están completos y superan las comprobaciones del motor.
+    const check=calculateStartupReduction({
+      year:Number($('year').value), enabled:true, activityNet:1,
+      startDate:$('irpfStartDate').value,
+      firstPositiveYear:$('irpfFirstPositiveYear').value,
+      previousYearActivity:$('irpfPreviousActivity').value,
+      formerEmployerShareOver50:$('irpfFormerEmployer').value==='no'?false:$('irpfFormerEmployer').value==='yes'?true:null,
+      manualConfirmation:false
+    });
+    const eligible=check.eligible===true;
+    parameter.checked=eligible;
+    quick.checked=eligible;
+    $('irpfStartupManual').value='no';
+    return;
+  }
+  if(source==='parameter') {
+    // El checkbox de Parámetros es informativo/automático; no constituye una
+    // tercera vía de activación manual.
+    syncStartupControls('details');
   }
 }
 

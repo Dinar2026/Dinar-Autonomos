@@ -140,7 +140,7 @@
 <div class="notice info"><strong>Gastos de difícil justificación: cálculo automático.</strong> En estimación directa simplificada, DINAR aplica el porcentaje y límite configurados para el ejercicio fiscal. No introduzcas esta cantidad como gasto real ni la restes del dinero disponible: es un ajuste fiscal, no un desembolso.</div>
 <div class="subsection">
 <h3 class="vat-heading">Reducción por inicio de actividad · 20%</h3>
-<label class="checkline"><input id="irpfStartupEnabled" type="checkbox"/> Aplicar reducción del 20% por inicio de actividad</label>
+<label class="checkline"><input id="irpfStartupEnabled" type="checkbox" disabled aria-describedby="irpfStartupNotice"/> Aplicar reducción del 20% por inicio de actividad</label>
 <p class="hint">Este selector se sincroniza con la casilla de Calculadora. Si la activas manualmente en Calculadora, DINAR toma esa acción como confirmación del usuario y limpia los datos de inicio para evitar contradicciones. Si introduces datos aquí, la reducción se activa y se comprueban los requisitos.
 <br/>Reducción del artículo 32.3 de la Ley del IRPF. Se aplica al rendimiento neto positivo en el primer ejercicio con resultado positivo y en el siguiente, con base máxima de 100.000 €. No es un gasto ni una deducción directa de la cuota.</p>
 <div class="form-grid">
@@ -167,6 +167,6 @@
 </div>
 <p aria-live="polite" class="hint" id="irpfNotice">Selecciona o confirma tu comunidad autónoma para afinar la estimación del IRPF.</p>
 <div class="notice warning">No es una liquidación de Renta ni una cuota diferencial definitiva. En esta versión solo están incorporadas las escalas general estatal, general andaluza y del ahorro, con mínimos agregados. Faltan otras reducciones, compensaciones, deducciones de cuota, tributación conjunta y circunstancias familiares detalladas. El modelo 130 no se calcula automáticamente.</div>
-</section><section class="card explanation"><p class="eyebrow">TRANSPARENCIA</p><h2>Qué calcula esta versión</h2><p>DINAR estima el dinero que queda después de los gastos de actividad, la cuota RETA y el IRPF atribuible estimado. No es un simulador del Modelo 100 ni sustituye una liquidación tributaria o de Seguridad Social.</p><p>Los parámetros fiscales se mantendrán separados del código y solo se incorporarán tras verificarlos con AEAT, Seguridad Social y BOE.</p></section></section><footer>DINAR AUTÓNOMOS · v1.9.0 · Estimación orientativa de neto mensual y anual</footer></main></div>
+</section><section class="card explanation"><p class="eyebrow">TRANSPARENCIA</p><h2>Qué calcula esta versión</h2><p>DINAR estima el dinero que queda después de los gastos de actividad, la cuota RETA y el IRPF atribuible estimado. No es un simulador del Modelo 100 ni sustituye una liquidación tributaria o de Seguridad Social.</p><p>Los parámetros fiscales se mantendrán separados del código y solo se incorporarán tras verificarlos con AEAT, Seguridad Social y BOE.</p></section></section><footer>DINAR AUTÓNOMOS · v2.0.1 · Estimación orientativa de neto mensual y anual</footer></main></div>
 <script src="./app.js" type="module"></script>
 </body></html>
