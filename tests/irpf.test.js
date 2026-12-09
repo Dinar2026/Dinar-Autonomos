@@ -224,3 +224,14 @@ test('startup reduction rejects invalid month-year dates', () => {
   assert.equal(result.eligible,false);
   assert.equal(result.amount,0);
 });
+
+
+test('manual startup checkbox applies reduction without any parameter date or eligibility fields', () => {
+  const input={year:2026,territory:'common',region:'andalusia',profile:'individual',activity:'professional',irpfRegime:'direct-normal',activityNetBeforeDifficultExpenses:50000,activityNet:50000,applyStartupReduction:true,startupManualConfirmation:true,activityStartDate:'',firstPositiveYear:'',previousYearActivity:'unknown',formerEmployerShareOver50:null};
+  const active=calculateIncrementalIrpf(input);
+  const inactive=calculateIncrementalIrpf({...input,applyStartupReduction:false,startupManualConfirmation:false});
+  assert.equal(active.status,'estimated');
+  assert.equal(active.withActivity.startupReduction,10000);
+  assert.ok(active.incrementalIrpf < inactive.incrementalIrpf);
+  assert.equal(inactive.withActivity.startupReduction,0);
+});

@@ -379,7 +379,7 @@ function updateIrpf() {
       activityNetBeforeDifficultExpenses:Number($('irpfActivityBefore').value),
       applyDifficultExpenses:true,
       activityNet:Number($('irpfActivityBefore').value),
-      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfApplyStartup').checked && ['yes','manual'].includes($('irpfStartupManual').value), activityStartDate:updateStartupDateValue(),
+      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfApplyStartup').checked, activityStartDate:updateStartupDateValue(),
       firstPositiveYear:$('irpfFirstPositiveYear').value, previousYearActivity:$('irpfPreviousActivity').value,
       formerEmployerShareOver50:$('irpfFormerEmployer').value==='no'?false:$('irpfFormerEmployer').value==='yes'?true:null, priorActivityReductions:number('irpfPriorActivityReductions'), otherGeneralIncome:number('irpfOtherGeneral'), generalBaseReductions:number('irpfGeneralBaseReductions'), savingsBase:number('irpfSavings'),
       stateMinimum:number('irpfStateMinimum'), autonomousMinimum:number('irpfAutonomousMinimum'),
@@ -552,7 +552,8 @@ function syncStartupControls(source) {
 }
 
 function update() {
-  if (!['yes','manual'].includes($('irpfStartupManual').value)) syncStartupControls('details');
+  // No revalidar Parámetros durante cada recálculo: la casilla principal es
+  // una confirmación manual autónoma y debe prevalecer hasta que se desmarque.
   updateProfile();
   refreshAssetCategories();
   try {
@@ -591,7 +592,7 @@ if (!restored) {
   $('irpfStartupManual').value = 'no';
 } else if ($('irpfApplyStartup').checked) {
   const savedMode = $('irpfStartupManual').value;
-  if (!['manual','parameters'].includes(savedMode)) {
+  if (savedMode !== 'parameters') {
     // Compatibilidad con datos guardados por versiones anteriores: una casilla
     // principal marcada representa una elección manual explícita.
     $('irpfStartupManual').value = 'manual';
