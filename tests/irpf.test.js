@@ -29,6 +29,12 @@ test('2026 simplified direct estimate applies 10 percent difficult expenses capp
   assert.equal(result.activityNet,47000);
 });
 
+
+test('2026 simplified difficult-expense allowance is automatic and cannot be accidentally disabled in the UI', () => {
+  const result = calculateIrpf({year:2026,territory:'common',region:'andalusia',irpfRegime:'direct-simplified',activityNetBeforeDifficultExpenses:10000,applyDifficultExpenses:false});
+  assert.equal(result.difficultExpensesDeduction,1000);
+});
+
 test('normal direct assessment does not apply simplified difficult-expense allowance', () => {
   const result = calculateIrpf({year:2026,territory:'common',region:'andalusia',irpfRegime:'direct-normal',activityNetBeforeDifficultExpenses:50000,activityNet:50000,applyDifficultExpenses:true});
   assert.equal(result.difficultExpensesDeduction,0);

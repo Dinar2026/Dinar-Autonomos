@@ -97,9 +97,12 @@ export function calculateIrpf(input = {}) {
   if (preAdjustment < 0) return { status: 'pending', reason: 'El rendimiento de actividad es negativo. La compensación de pérdidas y su integración con otras rentas todavía no están implementadas; no se calcula una cuota IRPF para evitar un resultado engañoso.' };
   let activityNet = amount(input.activityNet ?? preAdjustment, 'Rendimiento neto de actividad');
   let difficultExpensesDeduction = 0;
-  if (input.irpfRegime === 'direct-simplified' && input.applyDifficultExpenses) {
-    difficultExpensesDeduction = round(Math.min(3000, preAdjustment * 0.10));
-    activityNet = Math.max(0, round(preAdjustment - difficultExpensesDeduction));
+  if (input.irpfRegime === 'direct-simplified') {
+    const rule = fiscal2026.irpf.simplified_direct_expense_difficult_justification;
+    if (year === 2026 && rule?.status === 'validated-official-2026') {
+      difficultExpensesDeduction = round(Math.min(Number(rule.limit), preAdjustment * Number(rule.rate) / 100));
+      activityNet = Math.max(0, round(preAdjustment - difficultExpensesDeduction));
+    }
   }
   const priorActivityReductions = amount(input.priorActivityReductions, 'Otras reducciones previas de actividad');
   const activityNetBeforeStartup = Math.max(0, round(activityNet - priorActivityReductions));

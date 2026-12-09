@@ -111,3 +111,20 @@ tests/                 # Tests unitarios, persistencia local y estructura UI
 ## Publicación
 
 Preparado para GitHub Pages mediante el workflow incluido. No se publica automáticamente desde este ZIP.
+
+
+## v1.6.0 — aclaración de gastos y RETA
+
+- Los gastos de difícil justificación de 2026 en estimación directa simplificada se calculan automáticamente desde los parámetros fiscales del ejercicio (10 %, máximo 3.000 €); el usuario no los introduce como gasto real ni puede desactivar accidentalmente el ajuste desde la interfaz.
+- La cuantía calculada se muestra por separado en la calculadora y en el modo detallado como ajuste fiscal, no como salida de caja.
+- La interfaz aclara que los gastos ordinarios del negocio no incluyen la cuota RETA: la cuota se introduce en su campo específico y se trata como gasto deducible separado.
+- La validación evita duplicar cuotas RETA si todavía existen registros heredados en el catálogo de gastos.
+
+
+## v1.7.0 — acceso directo a la reducción por inicio de actividad
+
+- La pestaña Calculadora incorpora la casilla «Aplicar deducción del 20% sobre beneficios por inicio de actividad (2 primeros años)».
+- La casilla controla el mismo parámetro del motor IRPF; no duplica el cálculo ni crea una segunda reducción.
+- Los datos necesarios para comprobar los requisitos legales (fecha de inicio, primer ejercicio positivo, actividad previa y antiguo empleador) permanecen en Parámetros.
+- El estado de la casilla se guarda y restaura con el resto de datos locales del navegador.
+- La aplicación solo aplica la reducción cuando los requisitos introducidos permiten calcularla; marcar la casilla no acredita por sí mismo la elegibilidad.

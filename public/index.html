@@ -15,10 +15,12 @@
 <div class="period-switch"><label for="quickPeriod">Periodicidad de los importes</label><select id="quickPeriod"><option value="monthly">Mensuales</option><option value="annual">Anuales</option></select></div>
 <div class="form-grid">
 <label>Ingresos facturados <span class="sub">(sin IVA, €)</span><input id="quickIncome" min="0" step="0.01" type="number" value="5000"/></label>
-<label>Gastos del negocio <span class="sub">(sin IVA deducible, €)</span><input id="quickExpenses" min="0" step="0.01" type="number" value="800"/></label>
-<label>Cuota de autónomos <span class="sub">(€)</span><input id="quickReta" min="0" step="0.01" type="number" value="350"/></label>
+<label>Gastos del negocio <span class="sub">(sin IVA deducible, €)</span><input id="quickExpenses" min="0" step="0.01" type="number" value="800"/><small>No incluyas aquí la cuota de autónomos. Es un gasto separado y se introduce en el campo siguiente.</small></label>
+<label>Cuota de autónomos (RETA) <span class="sub">(€)</span><input id="quickReta" min="0" step="0.01" type="number" value="350"/><small>Es también un gasto deducible de la actividad, pero DINAR lo registra aparte para no duplicarlo.</small></label>
 </div>
-<p class="hint">Importes sin IVA. Para una estimación sencilla, introduce los gastos totales del negocio y la cuota de autónomos.</p>
+<p class="hint">Importes sin IVA. En «Gastos del negocio» incluye tus gastos habituales, pero excluye la cuota RETA: introdúcela únicamente en su campo específico. DINAR la suma como gasto separado.</p>
+<div class="auto-tax-adjustment"><strong>Gastos de difícil justificación</strong><span>DINAR los calcula automáticamente cuando corresponden. No los incluyas en tus gastos ni son un pago adicional.</span><b id="quickDifficultExpenseOut">Pendiente de cálculo fiscal</b></div>
+<div class="subsection startup-quick-option"><label class="checkline"><input id="irpfApplyStartup" type="checkbox"/> Aplicar deducción del 20% sobre beneficios por inicio de actividad (2 primeros años)</label><p class="hint">Actívala si crees que cumples los requisitos. Para comprobarlos, completa la fecha de inicio y los datos adicionales en la pestaña Parámetros. DINAR solo aplicará la reducción fiscal cuando los datos indiquen que procede.</p></div>
 </div>
 <div class="card result-card">
 <p class="eyebrow">DINERO DISPONIBLE ESTIMADO</p>
@@ -72,7 +74,7 @@
 <div class="section-head"><div><p class="eyebrow">02 · GASTOS</p><h2>Desglose por categorías</h2></div></div>
 <div aria-live="polite" class="rows" id="expenseRows"></div>
 <button class="add-row" id="addExpense" type="button">+ Añadir gasto</button>
-<p aria-live="polite" class="hint" id="expenseReviewSummary"></p><p class="hint">Solo los gastos marcados como “Validado por el usuario / asesor” se incorporan al rendimiento fiscal. Algunas categorías muestran reglas asistidas para suministros de vivienda, manutención del titular, seguros de enfermedad y vehículos. Los gastos “No deducibles / uso privado” y las amortizaciones no se incluyen desde este listado. Las cuotas RETA se registran aquí o en el campo específico de pagos, nunca en ambos.</p>
+<p aria-live="polite" class="hint" id="expenseReviewSummary"></p><p class="hint">Solo los gastos marcados como “Validado por el usuario / asesor” se incorporan al rendimiento fiscal. Algunas categorías muestran reglas asistidas para suministros de vivienda, manutención del titular, seguros de enfermedad y vehículos. Los gastos “No deducibles / uso privado” y las amortizaciones no se incluyen desde este listado. <strong>No incluyas aquí la cuota RETA:</strong> introdúcela aparte en «Pagos realizados»; DINAR la trata como gasto deducible separado.</p>
 </div>
 <div class="card">
 <div class="section-head"><div><p class="eyebrow">03 · BIENES DE INVERSIÓN</p><h2>Activos y amortizaciones</h2></div></div>
@@ -83,10 +85,10 @@
 <div class="card">
 <div class="section-head"><div><p class="eyebrow">04 · COTIZACIONES Y ANTICIPOS</p><h2>Pagos realizados</h2></div></div>
 <div class="form-grid">
-<label>Cuota RETA pagada <span class="sub">(mensual o anual según periodicidad)</span><input id="fullReta" min="0" step="0.01" type="number" value="350"/></label>
+<label>Cuota RETA pagada <span class="sub">(mensual o anual según periodicidad)</span><input id="fullReta" min="0" step="0.01" type="number" value="350"/><small>Es un gasto deducible de la actividad. Se introduce aquí, separado de los gastos del negocio.</small></label>
 <label>Otras retenciones en facturas no registradas por línea <span class="sub">(periodo seleccionado)</span><input id="fullWithholding" min="0" step="0.01" type="number" value="0"/></label>
 <label>Pagos fraccionados IRPF <span class="sub">(periodo seleccionado)</span><input id="fullPrepayments" min="0" step="0.01" type="number" value="0"/></label>
-<p class="hint">Introduce las cuotas aquí o como gasto de “Cuotas RETA / mutualidad del titular” validado, pero no en ambos sitios.</p>
+<p class="hint"><strong>La cuota RETA no está incluida en «Gastos del negocio».</strong> Regístrala únicamente en este campo separado. Si tienes una cuota RETA antigua en el catálogo de gastos, elimínala para evitar duplicidades.</p>
 </div>
 </div>
 <div class="card vat-card">
@@ -117,7 +119,7 @@
 <p class="eyebrow">DINERO DISPONIBLE ESTIMADO</p>
 <div aria-live="polite" class="net-summary"><div class="net-annual"><span>NETO DISPONIBLE AL AÑO</span><strong id="fullNetAnnual">Pendiente</strong></div><div class="net-monthly"><span>NETO DISPONIBLE AL MES</span><strong id="fullNetMonthly">Pendiente</strong><small>Media anual ÷ 12</small></div></div>
 <p class="muted">Después de gastos desembolsados, cuota RETA e IRPF incremental estimado atribuible a la actividad. La media mensual es el neto anual dividido entre 12. Si aparece «Pendiente», revisa la comunidad autónoma y los datos fiscales del bloque IRPF.</p>
-<div class="net-breakdown-wrap"><table class="net-breakdown"><thead><tr><th>Desglose</th><th>Anual</th><th>Media mensual</th></tr></thead><tbody><tr><th scope="row">Ingresos</th><td id="fullIncomeOut">—</td><td id="fullIncomeMonthlyOut">—</td></tr><tr><th scope="row">Gastos desembolsados</th><td id="fullExpensesOut">—</td><td id="fullExpensesMonthlyOut">—</td></tr><tr><th scope="row">Cuotas RETA</th><td id="fullRetaOut">—</td><td id="fullRetaMonthlyOut">—</td></tr><tr class="subtotal"><th scope="row">Antes de IRPF</th><td id="fullBeforeTaxAnnual">—</td><td id="fullBeforeTaxMonthly">—</td></tr><tr><th scope="row">IRPF incremental estimado</th><td id="fullIrpfImpact">Pendiente</td><td id="fullIrpfMonthlyImpact">Pendiente</td></tr><tr class="net-total"><th scope="row">NETO DISPONIBLE</th><td id="fullNetAnnualBreakdown">Pendiente</td><td id="fullNetMonthlyBreakdown">Pendiente</td></tr></tbody></table></div><p class="hint">Amortización fiscal incluida en el cálculo de IRPF: <strong id="fullAmortizationOut">—</strong>. No es una salida de caja y no se resta del dinero disponible.</p>
+<div class="net-breakdown-wrap"><table class="net-breakdown"><thead><tr><th>Desglose</th><th>Anual</th><th>Media mensual</th></tr></thead><tbody><tr><th scope="row">Ingresos</th><td id="fullIncomeOut">—</td><td id="fullIncomeMonthlyOut">—</td></tr><tr><th scope="row">Gastos desembolsados</th><td id="fullExpensesOut">—</td><td id="fullExpensesMonthlyOut">—</td></tr><tr><th scope="row">Cuotas RETA</th><td id="fullRetaOut">—</td><td id="fullRetaMonthlyOut">—</td></tr><tr class="subtotal"><th scope="row">Antes de IRPF</th><td id="fullBeforeTaxAnnual">—</td><td id="fullBeforeTaxMonthly">—</td></tr><tr><th scope="row">IRPF incremental estimado</th><td id="fullIrpfImpact">Pendiente</td><td id="fullIrpfMonthlyImpact">Pendiente</td></tr><tr class="net-total"><th scope="row">NETO DISPONIBLE</th><td id="fullNetAnnualBreakdown">Pendiente</td><td id="fullNetMonthlyBreakdown">Pendiente</td></tr></tbody></table></div><p class="hint">Amortización fiscal incluida en el cálculo de IRPF: <strong id="fullAmortizationOut">—</strong>. No es una salida de caja y no se resta del dinero disponible.</p><div class="auto-tax-adjustment"><strong>Gastos de difícil justificación</strong><span>Se calculan automáticamente para el IRPF si el régimen y el ejercicio lo permiten. No son un gasto pagado ni reducen el dinero disponible directamente.</span><b id="fullDifficultExpenseOut">Pendiente de cálculo fiscal</b></div>
 <div class="notice warning" id="fullNetEstimateNotice" aria-live="polite">Estimación parcial, no liquidación oficial. El IRPF incremental compara la cuota estimada con actividad frente a la cuota estimada sin esa actividad, manteniendo las otras rentas introducidas. No se resta dos veces lo ya pagado mediante retenciones o pagos fraccionados. IVA excluido.</div>
 </div>
 </section><section aria-labelledby="irpfHeading" class="card irpf-card">
@@ -134,11 +136,10 @@
 <label>Otros pagos fraccionados no registrados en actividad (€)<input id="irpfPrepayments" min="0" step="0.01" type="number" value="0"/></label>
 </div>
 <p aria-live="polite" class="hint" id="irpfActivitySource">El rendimiento fiscal se calculará desde los importes de actividad.</p>
-<label class="checkline"><input checked="" id="irpfApplyDifficult" type="checkbox"/> Aplicar gastos de difícil justificación (10%, máximo 3.000 € en estimación directa simplificada en 2026)</label>
+<div class="notice info"><strong>Gastos de difícil justificación: cálculo automático.</strong> En estimación directa simplificada, DINAR aplica el porcentaje y límite configurados para el ejercicio fiscal. No introduzcas esta cantidad como gasto real ni la restes del dinero disponible: es un ajuste fiscal, no un desembolso.</div>
 <div class="subsection">
 <h3 class="vat-heading">Reducción por inicio de actividad · 20%</h3>
 <p class="hint">Reducción del artículo 32.3 de la Ley del IRPF. Se aplica al rendimiento neto positivo en el primer ejercicio con resultado positivo y en el siguiente, con base máxima de 100.000 €. No es un gasto ni una deducción directa de la cuota.</p>
-<label class="checkline"><input id="irpfApplyStartup" type="checkbox"/> Solicitar reducción por inicio de actividad</label>
 <div class="form-grid">
 <label>Fecha de inicio de la actividad<input id="irpfStartDate" min="2013-01-01" type="date"/></label>
 <label>Año del primer rendimiento neto positivo<input id="irpfFirstPositiveYear" max="2027" min="2013" placeholder="Ej. 2026" step="1" type="number"/></label>
@@ -150,7 +151,7 @@
 </div>
 
 <div class="result-lines">
-<div><span>Gastos de difícil justificación aplicados</span><b id="irpfDifficultOut">—</b></div>
+<div><span>Gastos de difícil justificación aplicados automáticamente (ajuste fiscal)</span><b id="irpfDifficultOut">—</b></div>
 <div><span>Reducción por inicio de actividad (20%)</span><b id="irpfStartupOut">—</b></div>
 <div><span>Cuota estatal general</span><b id="irpfStateQuota">—</b></div>
 <div><span>Cuota autonómica general</span><b id="irpfAutonomousQuota">—</b></div>
@@ -163,6 +164,6 @@
 </div>
 <p aria-live="polite" class="hint" id="irpfNotice">Selecciona o confirma tu comunidad autónoma para afinar la estimación del IRPF.</p>
 <div class="notice warning">No es una liquidación de Renta ni una cuota diferencial definitiva. En esta versión solo están incorporadas las escalas general estatal, general andaluza y del ahorro, con mínimos agregados. Faltan otras reducciones, compensaciones, deducciones de cuota, tributación conjunta y circunstancias familiares detalladas. El modelo 130 no se calcula automáticamente.</div>
-</section><section class="card explanation"><p class="eyebrow">TRANSPARENCIA</p><h2>Qué calcula esta versión</h2><p>DINAR estima el dinero que queda después de los gastos de actividad, la cuota RETA y el IRPF atribuible estimado. No es un simulador del Modelo 100 ni sustituye una liquidación tributaria o de Seguridad Social.</p><p>Los parámetros fiscales se mantendrán separados del código y solo se incorporarán tras verificarlos con AEAT, Seguridad Social y BOE.</p></section></section><footer>DINAR AUTÓNOMOS · v1.3.0 · Estimación orientativa de neto mensual y anual</footer></main></div>
+</section><section class="card explanation"><p class="eyebrow">TRANSPARENCIA</p><h2>Qué calcula esta versión</h2><p>DINAR estima el dinero que queda después de los gastos de actividad, la cuota RETA y el IRPF atribuible estimado. No es un simulador del Modelo 100 ni sustituye una liquidación tributaria o de Seguridad Social.</p><p>Los parámetros fiscales se mantendrán separados del código y solo se incorporarán tras verificarlos con AEAT, Seguridad Social y BOE.</p></section></section><footer>DINAR AUTÓNOMOS · v1.6.0 · Estimación orientativa de neto mensual y anual</footer></main></div>
 <script src="./app.js" type="module"></script>
 </body></html>

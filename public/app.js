@@ -363,7 +363,7 @@ function updateIrpf() {
     const irpfInput={
       year, territory:$('territory').value, region:$('region').value, profile:$('profile').value, activity:$('activity').value, irpfRegime:$('irpfRegime').value,
       activityNetBeforeDifficultExpenses:Number($('irpfActivityBefore').value),
-      applyDifficultExpenses:$('irpfApplyDifficult').checked,
+      applyDifficultExpenses:true,
       activityNet:Number($('irpfActivityBefore').value),
       applyStartupReduction:$('irpfApplyStartup').checked, activityStartDate:$('irpfStartDate').value,
       firstPositiveYear:$('irpfFirstPositiveYear').value, previousYearActivity:$('irpfPreviousActivity').value,
@@ -422,6 +422,10 @@ function updateNetSummary(quickResult,fullResult,irpfEstimate,activityBasis) {
     setText(`${prefix}NetAnnualBreakdown`,net.status==='estimated'?money(net.annualNet):'Pendiente');
     setText(`${prefix}NetMonthlyBreakdown`,net.status==='estimated'?money(net.monthlyNet):'Pendiente');
   }
+  const difficult = irpfEstimate?.result?.difficultExpensesDeduction;
+  const difficultText = difficult === undefined ? 'Pendiente de cálculo fiscal' : `${money(difficult)} al año (${money(difficult/12)} de media mensual)`;
+  setText('quickDifficultExpenseOut', difficultText);
+  setText('fullDifficultExpenseOut', difficultText);
   const notice = activeMode === 'quick'
     ? ($('quickAllExpensesDeductible').checked
       ? 'Hipótesis del modo rápido: se consideran deducibles todos los gastos introducidos. Si alguno no cumple los requisitos fiscales, el IRPF estimado puede quedarse corto y el neto mostrado resultar demasiado alto. Puedes ajustar el importe deducible en Parámetros.'
@@ -480,7 +484,7 @@ document.querySelectorAll('.mode-tab').forEach(button=>button.addEventListener('
 document.querySelectorAll('.main-tab').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.tab)));
 $('quickAllExpensesDeductible').addEventListener('change',()=>{ $('quickTaxExpenses').disabled=$('quickAllExpensesDeductible').checked; update(); });
 $('irpfAutonomousMinimum').addEventListener('input',()=>{ $('irpfAutonomousMinimum').dataset.userEdited='true'; });
-document.querySelectorAll('#quickPanel input,#quickPanel select,#fullPanel input,#fullPanel select,.profile input,.profile select,#retaMonths,#retaGenericRate,#retaProvisionalBase,#quickTaxExpenses,#quickWithholding,#quickAllExpensesDeductible,#irpfOtherGeneral,#irpfSavings,#irpfGeneralBaseReductions,#irpfStateMinimum,#irpfAutonomousMinimum,#irpfWithholding,#irpfPrepayments,#irpfApplyDifficult,#irpfApplyStartup,#irpfStartDate,#irpfFirstPositiveYear,#irpfPreviousActivity,#irpfFormerEmployer,#irpfPriorActivityReductions').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
+document.querySelectorAll('#quickPanel input,#quickPanel select,#fullPanel input,#fullPanel select,.profile input,.profile select,#retaMonths,#retaGenericRate,#retaProvisionalBase,#quickTaxExpenses,#quickWithholding,#quickAllExpensesDeductible,#irpfOtherGeneral,#irpfSavings,#irpfGeneralBaseReductions,#irpfStateMinimum,#irpfAutonomousMinimum,#irpfWithholding,#irpfPrepayments,#irpfApplyStartup,#irpfStartDate,#irpfFirstPositiveYear,#irpfPreviousActivity,#irpfFormerEmployer,#irpfPriorActivityReductions').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
 $('addIncome').addEventListener('click',()=>{createIncomeRow();update();}); $('addExpense').addEventListener('click',()=>{createExpenseRow();update();}); $('addAsset').addEventListener('click',()=>{createAssetRow();update();}); $('addVatSale').addEventListener('click',()=>{createVatSaleRow();update();}); $('addVatPurchase').addEventListener('click',()=>{createVatPurchaseRow();update();});
 $('year').addEventListener('change',()=>setText('headerYear',$('year').value)); $('headerYear').textContent=$('year').value;
 $('territory').addEventListener('change',()=>{ if($('territory').value==='canary') $('region').value='canary'; else if($('territory').value==='common' && $('region').value==='canary') $('region').value='andalusia'; update(); }); $('region').addEventListener('change',()=>{ $('irpfAutonomousMinimum').dataset.userEdited=''; updateRegionalMinimumDefault(); update(); }); $('irpfRegime').addEventListener('change',update); $('year').addEventListener('change',update);

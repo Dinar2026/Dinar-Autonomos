@@ -16,12 +16,13 @@ test('basic calculator contains only total income, expenses and RETA inputs', ()
     assert.ok(calculator.includes(`id="${id}"`), `Missing ${id} in calculator tab`);
   }
   assert.ok(!calculator.includes('quickTaxExpenses'));
-  assert.ok(!calculator.includes('irpfApplyStartup'));
+  assert.ok(calculator.includes('irpfApplyStartup'));
+  assert.match(calculator, /Aplicar deducción del 20% sobre beneficios por inicio de actividad \(2 primeros años\)/);
 });
 
 test('advanced activity breakdown and fiscal parameters live in parameters tab', () => {
   const parameters = html.split('id="parametersPanel"')[1];
-  for (const id of ['fullPanel', 'incomeRows', 'expenseRows', 'retaMonths', 'irpfApplyStartup', 'region', 'vatSalesRows']) {
+  for (const id of ['fullPanel', 'incomeRows', 'expenseRows', 'retaMonths', 'irpfStartDate', 'irpfFirstPositiveYear', 'region', 'vatSalesRows']) {
     assert.ok(parameters.includes(`id="${id}"`), `Missing ${id} in parameters tab`);
   }
 });
@@ -40,7 +41,7 @@ test('net outcome distinguishes annual amount from monthly average', () => {
 
 test('simple calculator keeps advanced settings outside its tab', () => {
   const calculator = html.split('id="calculatorPanel"')[1].split('id="parametersPanel"')[0];
-  for (const id of ['irpfApplyStartup','retaMonths','vatSalesRows','quickTaxExpenses','incomeRows','expenseRows']) {
+  for (const id of ['retaMonths','vatSalesRows','quickTaxExpenses','incomeRows','expenseRows']) {
     assert.ok(!calculator.includes(`id="${id}"`), `Advanced control ${id} leaked into calculator tab`);
   }
 });
@@ -70,4 +71,36 @@ test('RETA estimate is connected to the fiscal activity basis, not cash profit',
   assert.match(app, /function updateReta\(activityBasis\)/);
   assert.match(app, /taxableNetAnnual: Math\.max\(0, activityBasis\.activityNetBeforeDifficultExpenses\)/);
   assert.match(app, /retaPaidAnnual: activityBasis\.annualRetaPaid/);
+});
+
+
+test('quick calculator explains that business expenses exclude the separately entered RETA fee', () => {
+  const calculator = html.split('id="calculatorPanel"')[1].split('id="parametersPanel"')[0];
+  assert.match(calculator, /No incluyas aquí la cuota de autónomos/);
+  assert.match(calculator, /se introduce en el campo siguiente/);
+  assert.match(calculator, /id="quickDifficultExpenseOut"/);
+});
+
+test('detailed mode explains RETA is entered separately from ordinary business expenses', () => {
+  const parameters = html.split('id="parametersPanel"')[1];
+  assert.match(parameters, /No incluyas aquí la cuota RETA/);
+  assert.match(parameters, /id="fullDifficultExpenseOut"/);
+});
+
+test('difficult-expense allowance is presented as an automatic fiscal adjustment, not cash expense', () => {
+  assert.doesNotMatch(html, /id="irpfApplyDifficult"/);
+  assert.match(html, /cálculo automático/);
+  assert.match(html, /No son un gasto pagado/);
+});
+
+
+test('startup reduction toggle is available in calculator and eligibility details remain in parameters', () => {
+  const calculator = html.split('id="calculatorPanel"')[1].split('id="parametersPanel"')[0];
+  const parameters = html.split('id="parametersPanel"')[1];
+  assert.equal((html.match(/id="irpfApplyStartup"/g) || []).length, 1);
+  assert.ok(calculator.includes('id="irpfApplyStartup"'));
+  assert.ok(parameters.includes('id="irpfStartDate"'));
+  assert.ok(parameters.includes('id="irpfFirstPositiveYear"'));
+  assert.ok(parameters.includes('id="irpfPreviousActivity"'));
+  assert.ok(parameters.includes('id="irpfFormerEmployer"'));
 });
