@@ -128,3 +128,11 @@ Preparado para GitHub Pages mediante el workflow incluido. No se publica automá
 - Los datos necesarios para comprobar los requisitos legales (fecha de inicio, primer ejercicio positivo, actividad previa y antiguo empleador) permanecen en Parámetros.
 - El estado de la casilla se guarda y restaura con el resto de datos locales del navegador.
 - La aplicación solo aplica la reducción cuando los requisitos introducidos permiten calcularla; marcar la casilla no acredita por sí mismo la elegibilidad.
+
+## v1.8.0
+
+- Corregida y aclarada la interacción de la reducción por inicio de actividad del 20%.
+- La calculadora muestra si la casilla está desactivada, activada pero pendiente de requisitos o efectivamente aplicada.
+- Cuando se aplica, muestra el importe de reducción del rendimiento y el ahorro estimado de IRPF anual y mensual.
+- Se explica expresamente que la reducción no incrementa el neto un 20%: reduce la base/rendimiento sujeto a IRPF y el neto mejora por el impuesto ahorrado.
+- Añadidas pruebas de motor y de interfaz para comprobar el efecto en el IRPF incremental.

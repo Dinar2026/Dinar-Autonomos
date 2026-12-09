@@ -373,9 +373,19 @@ function updateIrpf() {
     };
     const estimate=calculateIncrementalIrpf(irpfInput);
     if(estimate.status!=='estimated') {
-      fields.forEach(id=>setText(id,'Pendiente')); setText('irpfStartupNotice',estimate.reason); setText('irpfNotice',estimate.reason); return null;
+      fields.forEach(id=>setText(id,'Pendiente')); setText('irpfStartupNotice',estimate.reason); setText('quickStartupStatus', $('irpfApplyStartup').checked ? `Casilla activada, pero no se puede aplicar todavía: ${estimate.reason}` : 'Reducción no activada.'); setText('quickStartupSaving','—'); setText('irpfNotice',estimate.reason); return null;
     }
     const result=estimate.withActivity;
+    const startupRequested=$('irpfApplyStartup').checked;
+    const startupApplied=result.startupReduction>0;
+    let startupTaxSaving=0;
+    if(startupApplied) {
+      const withoutStartup=calculateIncrementalIrpf({...irpfInput,applyStartupReduction:false});
+      if(withoutStartup.status==='estimated') startupTaxSaving=Math.max(0,round(withoutStartup.incrementalIrpf-estimate.incrementalIrpf));
+    }
+    setText('quickStartupSaving',startupApplied?`${money(startupTaxSaving)} al año (${money(startupTaxSaving/12)} al mes)`:'0,00 € · No aplicada');
+    setText('quickStartupStatus',!startupRequested?'Reducción no activada.':startupApplied?`Reducción aplicada: ${money(result.startupReduction)} sobre el rendimiento fiscal. Ahorro estimado de IRPF: ${money(startupTaxSaving)} al año.`:`Casilla activada, pero no aplicada: ${result.startupEligibility.reason} Revisa los datos en Parámetros.`);
+    setText('irpfStartupNotice',result.startupEligibility.reason);
     setText('irpfDifficultOut','− '+money(result.difficultExpensesDeduction));
     setText('irpfStartupOut',result.startupReduction>0?'− '+money(result.startupReduction):money(0));
     setText('irpfStartupNotice',result.startupEligibility.reason);

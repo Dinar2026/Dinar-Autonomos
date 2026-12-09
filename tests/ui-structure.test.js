@@ -104,3 +104,10 @@ test('startup reduction toggle is available in calculator and eligibility detail
   assert.ok(parameters.includes('id="irpfPreviousActivity"'));
   assert.ok(parameters.includes('id="irpfFormerEmployer"'));
 });
+
+test('startup checkbox explains the taxable-profit reduction and displays application status and tax saving', () => {
+  const calculator = html.split('id=\"calculatorPanel\"')[1].split('id=\"parametersPanel\"')[0];
+  assert.match(calculator, /id=\"quickStartupStatus\"/);
+  assert.match(calculator, /id=\"quickStartupSaving\"/);
+  assert.match(calculator, /no aumenta el neto un 20%/);
+});

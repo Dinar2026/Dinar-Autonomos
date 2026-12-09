@@ -184,3 +184,12 @@ test('incremental IRPF keeps other general-base reductions unchanged with and wi
   assert.equal(result.withoutActivity.generalBaseReductions,4000);
   assert.ok(result.incrementalIrpf>0);
 });
+
+test('startup reduction lowers incremental IRPF and therefore increases available net by the tax saved', () => {
+  const input={year:2026,territory:'common',region:'andalusia',irpfRegime:'direct-normal',activityNetBeforeDifficultExpenses:50000,activityNet:50000,applyStartupReduction:true,activityStartDate:'2025-03-01',firstPositiveYear:2026,previousYearActivity:'no',formerEmployerShareOver50:false,otherGeneralIncome:0,savingsBase:0,stateMinimum:5550,autonomousMinimum:5790};
+  const withStartup=calculateIncrementalIrpf(input);
+  const withoutStartup=calculateIncrementalIrpf({...input,applyStartupReduction:false});
+  assert.equal(withStartup.status,'estimated');
+  assert.ok(withStartup.withActivity.startupReduction===10000);
+  assert.ok(withoutStartup.incrementalIrpf>withStartup.incrementalIrpf);
+});
