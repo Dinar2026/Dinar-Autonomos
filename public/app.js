@@ -12,6 +12,7 @@ let activeMode = 'quick';
 const LOCAL_STATE_KEY = 'dinar-autonomos-state-v1';
 const browserStorage = (() => { try { return window.localStorage; } catch { return null; } })();
 const money = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(n);
+const round = value => Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 const number = id => {
   const value = Number($(id).value);
   if (!Number.isFinite(value) || value < 0) throw new RangeError('Revisa los importes: deben ser números iguales o superiores a cero.');
@@ -218,7 +219,16 @@ function restoreLocalState(state) {
     const element = $(id);
     if (!element || !saved) continue;
     if (element.type === 'checkbox') element.checked = Boolean(saved.checked);
-    else if ('value' in saved) element.value = String(saved.value);
+    else if ('value' in saved) {
+      let restoredValue = String(saved.value);
+      if (id === 'irpfStartDate') {
+        const legacy = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(restoredValue);
+        const monthOnly = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(restoredValue);
+        if (legacy) restoredValue = `${legacy[3]}-${legacy[2]}-${legacy[1]}`;
+        else if (monthOnly) restoredValue = `${monthOnly[1]}-${monthOnly[2]}-01`;
+      }
+      element.value = restoredValue;
+    }
     if (element.tagName === 'SELECT' && element.selectedOptions[0]?.disabled) {
       const firstAvailable = [...element.options].find(option => !option.disabled);
       if (firstAvailable) element.value = firstAvailable.value;
@@ -369,7 +379,7 @@ function updateIrpf() {
       activityNetBeforeDifficultExpenses:Number($('irpfActivityBefore').value),
       applyDifficultExpenses:true,
       activityNet:Number($('irpfActivityBefore').value),
-      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfApplyStartup').checked && ['yes','manual'].includes($('irpfStartupManual').value), activityStartDate:$('irpfStartDate').value,
+      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfApplyStartup').checked && ['yes','manual'].includes($('irpfStartupManual').value), activityStartDate:updateStartupDateValue(),
       firstPositiveYear:$('irpfFirstPositiveYear').value, previousYearActivity:$('irpfPreviousActivity').value,
       formerEmployerShareOver50:$('irpfFormerEmployer').value==='no'?false:$('irpfFormerEmployer').value==='yes'?true:null, priorActivityReductions:number('irpfPriorActivityReductions'), otherGeneralIncome:number('irpfOtherGeneral'), generalBaseReductions:number('irpfGeneralBaseReductions'), savingsBase:number('irpfSavings'),
       stateMinimum:number('irpfStateMinimum'), autonomousMinimum:number('irpfAutonomousMinimum'),
@@ -479,21 +489,21 @@ function updateProfile() {
 function updateStartupDateValue() {
   const field = $('irpfStartDate');
   const value = (field?.value || '').trim();
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
-  if (!match) return '';
-  const [, dayText, monthText, yearText] = match;
-  const day = Number(dayText), month = Number(monthText), year = Number(yearText);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return '';
+  // Native date inputs expose YYYY-MM-DD. Also accept DD/MM/YYYY from older
+  // browser saves or pasted values so existing user data remains compatible.
+  const isoMatch = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(value);
+  if (isoMatch) {
+    const [, yearText, monthText, dayText] = isoMatch;
+    const date = new Date(Date.UTC(Number(yearText), Number(monthText) - 1, Number(dayText)));
+    if (date.getUTCFullYear() === Number(yearText) && date.getUTCMonth() === Number(monthText) - 1 && date.getUTCDate() === Number(dayText)) return value;
+    return '';
+  }
+  const legacyMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if (!legacyMatch) return '';
+  const [, dayText, monthText, yearText] = legacyMatch;
+  const date = new Date(Date.UTC(Number(yearText), Number(monthText) - 1, Number(dayText)));
+  if (date.getUTCFullYear() !== Number(yearText) || date.getUTCMonth() !== Number(monthText) - 1 || date.getUTCDate() !== Number(dayText)) return '';
   return `${yearText}-${monthText}-${dayText}`;
-}
-function maskStartupDateInput() {
-  const field = $('irpfStartDate');
-  const digits = (field.value || '').replace(/\D/g, '').slice(0, 8);
-  let formatted = digits.slice(0, 2);
-  if (digits.length > 2) formatted += '/' + digits.slice(2, 4);
-  if (digits.length > 4) formatted += '/' + digits.slice(4, 8);
-  field.value = formatted;
 }
 function syncStartupControls(source) {
   const quick=$('irpfApplyStartup'), parameter=$('irpfStartupEnabled');
@@ -563,14 +573,14 @@ function update() {
 document.querySelectorAll('.mode-tab').forEach(button=>button.addEventListener('click',()=>{setMode(button.dataset.mode);update();}));
 document.querySelectorAll('.main-tab').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.tab)));
 $('irpfStartupManual').value='no';
-$('irpfStartDate').addEventListener('input',()=>{maskStartupDateInput();syncStartupControls('details');update();});
+$('irpfStartDate').addEventListener('input',()=>{syncStartupControls('details');update();});
 $('irpfStartDate').addEventListener('change',()=>{syncStartupControls('details');update();});
 $('irpfApplyStartup').addEventListener('change',()=>{syncStartupControls('quick');update();});
 $('irpfStartupEnabled').addEventListener('change',()=>{syncStartupControls('parameter');update();});
-['irpfStartDate','irpfFirstPositiveYear','irpfPreviousActivity','irpfFormerEmployer','irpfPriorActivityReductions'].forEach(id=>['input','change'].forEach(eventName=>$(id).addEventListener(eventName,()=>{syncStartupControls('details');update();})));
+['irpfFirstPositiveYear','irpfPreviousActivity','irpfFormerEmployer','irpfPriorActivityReductions'].forEach(id=>['input','change'].forEach(eventName=>$(id).addEventListener(eventName,()=>{syncStartupControls('details');update();})));
 $('quickAllExpensesDeductible').addEventListener('change',()=>{ $('quickTaxExpenses').disabled=$('quickAllExpensesDeductible').checked; update(); });
 $('irpfAutonomousMinimum').addEventListener('input',()=>{ $('irpfAutonomousMinimum').dataset.userEdited='true'; });
-document.querySelectorAll('#quickPanel input,#quickPanel select,#fullPanel input,#fullPanel select,.profile input,.profile select,#retaMonths,#retaGenericRate,#retaProvisionalBase,#quickTaxExpenses,#quickWithholding,#quickAllExpensesDeductible,#irpfOtherGeneral,#irpfSavings,#irpfGeneralBaseReductions,#irpfStateMinimum,#irpfAutonomousMinimum,#irpfWithholding,#irpfPrepayments,#irpfApplyStartup,#irpfStartDate,#irpfFirstPositiveYear,#irpfPreviousActivity,#irpfFormerEmployer,#irpfPriorActivityReductions').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
+document.querySelectorAll('#quickPanel input:not(#irpfApplyStartup),#quickPanel select,#fullPanel input,#fullPanel select,.profile input,.profile select,#retaMonths,#retaGenericRate,#retaProvisionalBase,#quickTaxExpenses,#quickWithholding,#quickAllExpensesDeductible,#irpfOtherGeneral,#irpfSavings,#irpfGeneralBaseReductions,#irpfStateMinimum,#irpfAutonomousMinimum,#irpfWithholding,#irpfPrepayments').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
 $('addIncome').addEventListener('click',()=>{createIncomeRow();update();}); $('addExpense').addEventListener('click',()=>{createExpenseRow();update();}); $('addAsset').addEventListener('click',()=>{createAssetRow();update();}); $('addVatSale').addEventListener('click',()=>{createVatSaleRow();update();}); $('addVatPurchase').addEventListener('click',()=>{createVatPurchaseRow();update();});
 $('year').addEventListener('change',()=>setText('headerYear',$('year').value)); $('headerYear').textContent=$('year').value;
 $('territory').addEventListener('change',()=>{ if($('territory').value==='canary') $('region').value='canary'; else if($('territory').value==='common' && $('region').value==='canary') $('region').value='andalusia'; update(); }); $('region').addEventListener('change',()=>{ $('irpfAutonomousMinimum').dataset.userEdited=''; updateRegionalMinimumDefault(); update(); }); $('irpfRegime').addEventListener('change',update); $('year').addEventListener('change',update);
@@ -602,7 +612,6 @@ if (!restored) {
   createVatSaleRow({type:'pending',base:0,rate:21}); createVatPurchaseRow({type:'pending',base:0,rate:21,deductionPercent:100});
   setMode('quick');
 }
-if ($('irpfStartDate').value && /^\d{4}-\d{2}(-\d{2})?$/.test($('irpfStartDate').value)) { const [legacyYear,legacyMonth,legacyDay='01']=$('irpfStartDate').value.split('-'); $('irpfStartDate').value=`${legacyDay.padStart(2,'0')}/${legacyMonth}/${legacyYear}`; }
 setTab('calculator');$('quickTaxExpenses').disabled=$('quickAllExpensesDeductible').checked;updateRegionalMinimumDefault();update();
 $('clearLocalData').addEventListener('click',()=>{
   if (!window.confirm('¿Borrar todos los datos guardados en este navegador? La aplicación volverá a los valores iniciales.')) return;

@@ -155,20 +155,20 @@ test('startup reduction quick checkbox is authoritative and parameter checkbox i
   assert.doesNotMatch(app, /applyStartupReduction:\$\('irpfApplyStartup'\)\.checked && \$\('irpfStartupEnabled'\)\.checked/);
   assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && \['yes','manual'\]\.includes\(\$\('irpfStartupManual'\)\.value\)/);
   assert.match(html, /id="irpfStartupEnabled" type="checkbox" disabled/);
-  assert.match(html, /id="irpfStartDate" type="text"/);
-  assert.match(html, /placeholder="DD\/MM\/AAAA"/);
-  assert.match(app, /function maskStartupDateInput\(\)/);
+  assert.match(html, /id="irpfStartDate" type="date"/);
+  assert.match(app, /activityStartDate:updateStartupDateValue\(\)/);
 });
 
-test('startup eligibility uses a masked DD/MM/YYYY date field', async () => {
+test('startup eligibility uses a native date picker and normalizes its value for the tax engine', async () => {
   const fs = await import('node:fs/promises');
   const app = await fs.readFile(new URL('../public/app.js', import.meta.url), 'utf8');
   const html = await fs.readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(app, /if \(!\['yes','manual'\]\.includes\(\$\('irpfStartupManual'\)\.value\)\) syncStartupControls\('details'\);/);
   assert.match(app, /function updateStartupDateValue\(\)/);
   assert.match(html, /id="irpfStartDate"/);
-  assert.match(html, /DD\/MM\/AAAA/);
-  assert.match(app, /const match = \/\^\(\\d\{2\}\)\\\/\(\\d\{2\}\)\\\/\(\\d\{4\}\)\$\//);
+  assert.match(html, /type="date"/);
+  assert.match(app, /const isoMatch = \/\^\(\\d\{4\}\)-/);
+  assert.match(app, /const legacyMatch = \/\^\(\\d\{2\}\)\\\/\(\\d\{2\}\)\\\/\(\\d\{4\}\)\$\//);
 });
 
 test('manual startup confirmation survives local-state restoration and is not reset on boot', async () => {
@@ -179,4 +179,22 @@ test('manual startup confirmation survives local-state restoration and is not re
   assert.match(restoreBlock, /\$\('irpfStartupManual'\)\.value = 'manual'/);
   assert.doesNotMatch(restoreBlock, /\$\('irpfStartupManual'\)\.value='no'/);
   assert.match(restoreBlock, /\$\('irpfStartupEnabled'\)\.checked = true/);
+});
+
+
+test('startup reduction UI defines rounding used for incremental tax saving and passes a normalized ISO date', async () => {
+  const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
+  assert.match(app, /const round = value => Math\.round/);
+  assert.match(app, /activityStartDate:updateStartupDateValue\(\)/);
+  assert.match(app, /function updateStartupDateValue\(\)[\s\S]*?return value;/);
+  assert.match(html, /id="irpfStartDate" type="date"/);
+  assert.doesNotMatch(app, /maskStartupDateInput/);
+});
+
+
+test('legacy saved startup dates are migrated before assignment to the native date input', async () => {
+  const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /if \(id === 'irpfStartDate'\)[\s\S]*?if \(legacy\) restoredValue = `\$\{legacy\[3\]\}-\$\{legacy\[2\]\}-\$\{legacy\[1\]\}`/);
+  assert.match(app, /element\.value = restoredValue/);
 });
