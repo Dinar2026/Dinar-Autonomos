@@ -477,17 +477,23 @@ function updateProfile() {
   const list=document.createElement('ul'); [...result.errors,...result.warnings].forEach(message=>{const item=document.createElement('li');item.textContent=message;list.append(item);});box.append(list);
 }
 function updateStartupDateValue() {
-  const month=$('irpfStartMonth')?.value || '';
-  const year=$('irpfStartYear')?.value || '';
-  $('irpfStartDate').value = month && year ? `${year}-${month}` : '';
+  const field = $('irpfStartDate');
+  const value = (field?.value || '').trim();
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
+  if (!match) return '';
+  const [, dayText, monthText, yearText] = match;
+  const day = Number(dayText), month = Number(monthText), year = Number(yearText);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return '';
+  return `${yearText}-${monthText}-${dayText}`;
 }
-function populateStartupYearOptions() {
-  const select=$('irpfStartYear');
-  const selected=select.value;
-  const current=Number($('year').value || 2026);
-  select.innerHTML='<option value="">Año</option>';
-  for(let y=2013;y<=current;y++) { const option=document.createElement('option'); option.value=String(y); option.textContent=String(y); select.append(option); }
-  if(selected && [...select.options].some(option=>option.value===selected)) select.value=selected;
+function maskStartupDateInput() {
+  const field = $('irpfStartDate');
+  const digits = (field.value || '').replace(/\D/g, '').slice(0, 8);
+  let formatted = digits.slice(0, 2);
+  if (digits.length > 2) formatted += '/' + digits.slice(2, 4);
+  if (digits.length > 4) formatted += '/' + digits.slice(4, 8);
+  field.value = formatted;
 }
 function syncStartupControls(source) {
   const quick=$('irpfApplyStartup'), parameter=$('irpfStartupEnabled');
@@ -496,7 +502,7 @@ function syncStartupControls(source) {
     if(quick.checked) {
       // La selección expresa del usuario en Calculadora es una confirmación manual.
       // Los datos de parámetros dejan de intervenir y se limpian para evitar contradicciones.
-      $('irpfStartDate').value=''; $('irpfStartMonth').value=''; $('irpfStartYear').value=''; $('irpfFirstPositiveYear').value='';
+      $('irpfStartDate').value=''; $('irpfFirstPositiveYear').value='';
       $('irpfPreviousActivity').value='unknown'; $('irpfFormerEmployer').value='unknown';
       $('irpfPriorActivityReductions').value='0';
       $('irpfStartupManual').value='manual';
@@ -515,7 +521,7 @@ function syncStartupControls(source) {
     // están completos y superan las comprobaciones del motor.
     const check=calculateStartupReduction({
       year:Number($('year').value), enabled:true, activityNet:1,
-      startDate:$('irpfStartDate').value,
+      startDate:updateStartupDateValue(),
       firstPositiveYear:$('irpfFirstPositiveYear').value,
       previousYearActivity:$('irpfPreviousActivity').value,
       formerEmployerShareOver50:$('irpfFormerEmployer').value==='no'?false:$('irpfFormerEmployer').value==='yes'?true:null,
@@ -536,9 +542,7 @@ function syncStartupControls(source) {
 }
 
 function update() {
-  populateStartupYearOptions();
-  updateStartupDateValue();
-  if (!['yes','manual'].includes($('irpfStartupManual').value)) { updateStartupDateValue(); syncStartupControls('details'); }
+  if (!['yes','manual'].includes($('irpfStartupManual').value)) syncStartupControls('details');
   updateProfile();
   refreshAssetCategories();
   try {
@@ -559,15 +563,14 @@ function update() {
 document.querySelectorAll('.mode-tab').forEach(button=>button.addEventListener('click',()=>{setMode(button.dataset.mode);update();}));
 document.querySelectorAll('.main-tab').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.tab)));
 $('irpfStartupManual').value='no';
-populateStartupYearOptions();
-$('irpfStartMonth').addEventListener('change',()=>{updateStartupDateValue();syncStartupControls('details');update();});
-$('irpfStartYear').addEventListener('change',()=>{updateStartupDateValue();syncStartupControls('details');update();});
+$('irpfStartDate').addEventListener('input',()=>{maskStartupDateInput();syncStartupControls('details');update();});
+$('irpfStartDate').addEventListener('change',()=>{syncStartupControls('details');update();});
 $('irpfApplyStartup').addEventListener('change',()=>{syncStartupControls('quick');update();});
 $('irpfStartupEnabled').addEventListener('change',()=>{syncStartupControls('parameter');update();});
-['irpfStartMonth','irpfStartYear','irpfFirstPositiveYear','irpfPreviousActivity','irpfFormerEmployer','irpfPriorActivityReductions'].forEach(id=>['input','change'].forEach(eventName=>$(id).addEventListener(eventName,()=>{syncStartupControls('details');update();})));
+['irpfStartDate','irpfFirstPositiveYear','irpfPreviousActivity','irpfFormerEmployer','irpfPriorActivityReductions'].forEach(id=>['input','change'].forEach(eventName=>$(id).addEventListener(eventName,()=>{syncStartupControls('details');update();})));
 $('quickAllExpensesDeductible').addEventListener('change',()=>{ $('quickTaxExpenses').disabled=$('quickAllExpensesDeductible').checked; update(); });
 $('irpfAutonomousMinimum').addEventListener('input',()=>{ $('irpfAutonomousMinimum').dataset.userEdited='true'; });
-document.querySelectorAll('#quickPanel input,#quickPanel select,#fullPanel input,#fullPanel select,.profile input,.profile select,#retaMonths,#retaGenericRate,#retaProvisionalBase,#quickTaxExpenses,#quickWithholding,#quickAllExpensesDeductible,#irpfOtherGeneral,#irpfSavings,#irpfGeneralBaseReductions,#irpfStateMinimum,#irpfAutonomousMinimum,#irpfWithholding,#irpfPrepayments,#irpfApplyStartup,#irpfStartMonth,#irpfStartYear,#irpfFirstPositiveYear,#irpfPreviousActivity,#irpfFormerEmployer,#irpfPriorActivityReductions').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
+document.querySelectorAll('#quickPanel input,#quickPanel select,#fullPanel input,#fullPanel select,.profile input,.profile select,#retaMonths,#retaGenericRate,#retaProvisionalBase,#quickTaxExpenses,#quickWithholding,#quickAllExpensesDeductible,#irpfOtherGeneral,#irpfSavings,#irpfGeneralBaseReductions,#irpfStateMinimum,#irpfAutonomousMinimum,#irpfWithholding,#irpfPrepayments,#irpfApplyStartup,#irpfStartDate,#irpfFirstPositiveYear,#irpfPreviousActivity,#irpfFormerEmployer,#irpfPriorActivityReductions').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});
 $('addIncome').addEventListener('click',()=>{createIncomeRow();update();}); $('addExpense').addEventListener('click',()=>{createExpenseRow();update();}); $('addAsset').addEventListener('click',()=>{createAssetRow();update();}); $('addVatSale').addEventListener('click',()=>{createVatSaleRow();update();}); $('addVatPurchase').addEventListener('click',()=>{createVatPurchaseRow();update();});
 $('year').addEventListener('change',()=>setText('headerYear',$('year').value)); $('headerYear').textContent=$('year').value;
 $('territory').addEventListener('change',()=>{ if($('territory').value==='canary') $('region').value='canary'; else if($('territory').value==='common' && $('region').value==='canary') $('region').value='andalusia'; update(); }); $('region').addEventListener('change',()=>{ $('irpfAutonomousMinimum').dataset.userEdited=''; updateRegionalMinimumDefault(); update(); }); $('irpfRegime').addEventListener('change',update); $('year').addEventListener('change',update);
@@ -582,7 +585,7 @@ if (!restored) {
   createVatSaleRow({type:'pending',base:0,rate:21}); createVatPurchaseRow({type:'pending',base:0,rate:21,deductionPercent:100});
   setMode('quick');
 }
-if ($('irpfStartDate').value) { const [legacyYear,legacyMonth]=$('irpfStartDate').value.split('-'); $('irpfStartYear').value=legacyYear; $('irpfStartMonth').value=legacyMonth; }
+if ($('irpfStartDate').value && /^\d{4}-\d{2}(-\d{2})?$/.test($('irpfStartDate').value)) { const [legacyYear,legacyMonth,legacyDay='01']=$('irpfStartDate').value.split('-'); $('irpfStartDate').value=`${legacyDay.padStart(2,'0')}/${legacyMonth}/${legacyYear}`; }
 setTab('calculator');$('quickTaxExpenses').disabled=$('quickAllExpensesDeductible').checked;updateRegionalMinimumDefault();update();
 $('clearLocalData').addEventListener('click',()=>{
   if (!window.confirm('¿Borrar todos los datos guardados en este navegador? La aplicación volverá a los valores iniciales.')) return;

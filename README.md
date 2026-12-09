@@ -1,8 +1,16 @@
-# DINAR AUTÓNOMOS — v2.0.5
+# DINAR AUTÓNOMOS — v2.0.6
 
 Calculadora local para estimar cuánto dinero queda disponible a un trabajador autónomo en España, después de gastos de actividad, cotización RETA e IRPF incremental estimado.
 
 **No es un simulador del Modelo 100 ni pretende reproducir una declaración de la Renta.** El objetivo es ofrecer una previsión orientativa de neto mensual y anual.
+
+## v2.0.6 — fecha de inicio con formato guiado
+
+- Se sustituye el desplegable de mes/año por un único campo de texto con máscara `DD/MM/AAAA`.
+- El campo inserta las barras automáticamente y limita la entrada a ocho dígitos.
+- Se valida que la fecha exista en el calendario antes de utilizarla para comprobar los requisitos de la reducción por inicio de actividad.
+- Se migran las fechas antiguas guardadas en formato `AAAA-MM` o `AAAA-MM-DD` al nuevo formato visible.
+- Versión de carpeta, ZIP, package.json, README y pie de la aplicación: 2.0.6.
 
 ## Cambios de v1.5.0
 

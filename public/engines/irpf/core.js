@@ -53,7 +53,10 @@ export function calculateStartupReduction(input = {}) {
   const startDate = String(input.startDate || '');
   const startYear = Number(startDate.slice(0, 4));
   const firstPositiveYear = Number(input.firstPositiveYear);
-  if (!/^(\d{4}-(0[1-9]|1[0-2])|\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01]))$/.test(startDate) || !Number.isInteger(startYear) || startYear < 2013 || startYear > year) {
+  const dateMatch = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/.exec(startDate);
+  const parsedDate = dateMatch ? new Date(Date.UTC(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3] || 1))) : null;
+  const validCalendarDate = Boolean(dateMatch && parsedDate && parsedDate.getUTCFullYear() === Number(dateMatch[1]) && parsedDate.getUTCMonth() === Number(dateMatch[2]) - 1 && parsedDate.getUTCDate() === Number(dateMatch[3] || 1));
+  if (!validCalendarDate || !Number.isInteger(startYear) || startYear < 2013 || startYear > year) {
     return { eligible: false, amount: 0, reason: 'Indica el mes y año de inicio válidos, desde 01/2013 y no posteriores al ejercicio.' };
   }
   if (!Number.isInteger(firstPositiveYear) || firstPositiveYear < startYear || ![firstPositiveYear, firstPositiveYear + 1].includes(year)) {
