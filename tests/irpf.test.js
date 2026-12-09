@@ -118,6 +118,17 @@ test('manual startup confirmation applies the 20 percent reduction without param
   assert.match(result.startupEligibility.reason,/confirmación manual/);
 });
 
+
+test('manual startup checkbox path changes incremental IRPF without any parameter data', () => {
+  const base={year:2026,territory:'common',region:'andalusia',irpfRegime:'direct-normal',activityNetBeforeDifficultExpenses:50000,activityNet:50000,otherGeneralIncome:0,savingsBase:0,stateMinimum:5550,autonomousMinimum:5790};
+  const manual=calculateIncrementalIrpf({...base,applyStartupReduction:true,startupManualConfirmation:true});
+  const regular=calculateIncrementalIrpf({...base,applyStartupReduction:false,startupManualConfirmation:false});
+  assert.equal(manual.status,'estimated');
+  assert.equal(manual.withActivity.startupReduction,10000);
+  assert.ok(manual.incrementalIrpf < regular.incrementalIrpf);
+  assert.equal(manual.withActivity.startupEligibility.manualConfirmation,true);
+});
+
 test('startup reduction also applies in the year after the first positive year', () => {
   const result = calculateStartupReduction({year:2027,enabled:true,activityNet:50000,startDate:'2025-03-01',firstPositiveYear:2026,previousYearActivity:'no',formerEmployerShareOver50:false});
   assert.equal(result.eligible,true);

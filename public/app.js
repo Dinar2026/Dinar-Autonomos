@@ -369,7 +369,7 @@ function updateIrpf() {
       activityNetBeforeDifficultExpenses:Number($('irpfActivityBefore').value),
       applyDifficultExpenses:true,
       activityNet:Number($('irpfActivityBefore').value),
-      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfApplyStartup').checked && $('irpfStartupManual').value === 'yes', activityStartDate:$('irpfStartDate').value,
+      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfApplyStartup').checked && ['yes','manual'].includes($('irpfStartupManual').value), activityStartDate:$('irpfStartDate').value,
       firstPositiveYear:$('irpfFirstPositiveYear').value, previousYearActivity:$('irpfPreviousActivity').value,
       formerEmployerShareOver50:$('irpfFormerEmployer').value==='no'?false:$('irpfFormerEmployer').value==='yes'?true:null, priorActivityReductions:number('irpfPriorActivityReductions'), otherGeneralIncome:number('irpfOtherGeneral'), generalBaseReductions:number('irpfGeneralBaseReductions'), savingsBase:number('irpfSavings'),
       stateMinimum:number('irpfStateMinimum'), autonomousMinimum:number('irpfAutonomousMinimum'),
@@ -491,7 +491,7 @@ function populateStartupYearOptions() {
 }
 function syncStartupControls(source) {
   const quick=$('irpfApplyStartup'), parameter=$('irpfStartupEnabled');
-  if (source !== 'quick' && $('irpfStartupManual').value !== 'yes') updateStartupDateValue();
+  if (source !== 'quick' && !['yes','manual'].includes($('irpfStartupManual').value)) updateStartupDateValue();
   if(source==='quick') {
     if(quick.checked) {
       // La selección expresa del usuario en Calculadora es una confirmación manual.
@@ -499,16 +499,18 @@ function syncStartupControls(source) {
       $('irpfStartDate').value=''; $('irpfStartMonth').value=''; $('irpfStartYear').value=''; $('irpfFirstPositiveYear').value='';
       $('irpfPreviousActivity').value='unknown'; $('irpfFormerEmployer').value='unknown';
       $('irpfPriorActivityReductions').value='0';
-      $('irpfStartupManual').value='yes';
+      $('irpfStartupManual').value='manual';
       parameter.checked=true;
     } else {
       $('irpfStartupManual').value='no';
       parameter.checked=false;
-      syncStartupControls('details');
     }
     return;
   }
   if(source==='details') {
+    // Una activación manual en Calculadora prevalece sobre cualquier edición posterior
+    // de Parámetros. Para volver a la vía comprobada, el usuario desmarca la casilla principal.
+    if ($('irpfStartupManual').value === 'manual') return;
     // La vía de Parámetros solo se activa cuando todos los requisitos declarativos
     // están completos y superan las comprobaciones del motor.
     const check=calculateStartupReduction({
@@ -522,7 +524,7 @@ function syncStartupControls(source) {
     const eligible=check.eligible===true;
     parameter.checked=eligible;
     quick.checked=eligible;
-    $('irpfStartupManual').value='no';
+    $('irpfStartupManual').value=eligible?'parameters':'no';
     setText('irpfStartupNotice',check.reason);
     return;
   }
@@ -536,7 +538,7 @@ function syncStartupControls(source) {
 function update() {
   populateStartupYearOptions();
   updateStartupDateValue();
-  if ($('irpfStartupManual').value !== 'yes') { updateStartupDateValue(); syncStartupControls('details'); }
+  if (!['yes','manual'].includes($('irpfStartupManual').value)) { updateStartupDateValue(); syncStartupControls('details'); }
   updateProfile();
   refreshAssetCategories();
   try {
@@ -570,6 +572,10 @@ $('addIncome').addEventListener('click',()=>{createIncomeRow();update();}); $('a
 $('year').addEventListener('change',()=>setText('headerYear',$('year').value)); $('headerYear').textContent=$('year').value;
 $('territory').addEventListener('change',()=>{ if($('territory').value==='canary') $('region').value='canary'; else if($('territory').value==='common' && $('region').value==='canary') $('region').value='andalusia'; update(); }); $('region').addEventListener('change',()=>{ $('irpfAutonomousMinimum').dataset.userEdited=''; updateRegionalMinimumDefault(); update(); }); $('irpfRegime').addEventListener('change',update); $('year').addEventListener('change',update);
 const restored = restoreLocalState(loadLocalState(browserStorage, LOCAL_STATE_KEY));
+if (restored && $('irpfApplyStartup').checked && !['yes','manual','parameters'].includes($('irpfStartupManual').value)) {
+  const hasParameterData = Boolean($('irpfStartDate').value || $('irpfFirstPositiveYear').value);
+  $('irpfStartupManual').value = hasParameterData ? 'no' : 'manual';
+}
 if (!restored) {
   createIncomeRow({category:'services',operation:'national',amount:4000}); createIncomeRow({category:'services',operation:'non-eu',amount:1000});
   createExpenseRow({category:'professional-services',amount:80,status:'pending',proof:'invoice'}); createExpenseRow({category:'software',amount:70,status:'pending',proof:'invoice'}); createExpenseRow({category:'telecom',amount:50,status:'pending',proof:'invoice'}); createExpenseRow({category:'other',amount:100,status:'pending',proof:'unknown'});

@@ -142,8 +142,8 @@ test('startup reduction has a synchronized parameter toggle and manual calculato
   assert.match(app, /syncStartupControls\('parameter'\)/);
   assert.match(app, /syncStartupControls\('details'\)/);
   assert.match(app, /\$\('irpfStartMonth'\)\.value=''; \$\('irpfStartYear'\)\.value='';/);
-  assert.match(app, /\$\('irpfStartupManual'\)\.value='yes'/);
-  assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && \$\('irpfStartupManual'\)\.value === 'yes'/);
+  assert.match(app, /\$\('irpfStartupManual'\)\.value='manual'/);
+  assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && \['yes','manual'\]\.includes\(\$\('irpfStartupManual'\)\.value\)/);
 });
 
 
@@ -153,7 +153,7 @@ test('startup reduction quick checkbox is authoritative and parameter checkbox i
   const html = await fs.readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   assert.match(app, /applyStartupReduction:\$\('irpfApplyStartup'\)\.checked/);
   assert.doesNotMatch(app, /applyStartupReduction:\$\('irpfApplyStartup'\)\.checked && \$\('irpfStartupEnabled'\)\.checked/);
-  assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && \$\('irpfStartupManual'\)\.value === 'yes'/);
+  assert.match(app, /startupManualConfirmation:\$\('irpfApplyStartup'\)\.checked && \['yes','manual'\]\.includes\(\$\('irpfStartupManual'\)\.value\)/);
   assert.match(html, /id="irpfStartupEnabled" type="checkbox" disabled/);
   assert.match(html, /id="irpfStartMonth"/);
   assert.match(html, /id="irpfStartYear"/);
@@ -164,7 +164,7 @@ test('startup eligibility is recalculated from parameter fields on every UI upda
   const fs = await import('node:fs/promises');
   const app = await fs.readFile(new URL('../public/app.js', import.meta.url), 'utf8');
   const html = await fs.readFile(new URL('../public/index.html', import.meta.url), 'utf8');
-  assert.match(app, /if \(\$\('irpfStartupManual'\)\.value !== 'yes'\) \{ updateStartupDateValue\(\); syncStartupControls\('details'\); \}/);
+  assert.match(app, /if \(!\['yes','manual'\]\.includes\(\$\('irpfStartupManual'\)\.value\)\) \{ updateStartupDateValue\(\); syncStartupControls\('details'\); \}/);
   assert.match(app, /function updateStartupDateValue\(\)/);
   assert.match(html, /id="irpfStartMonth"/);
   assert.match(html, /id="irpfStartYear"/);
