@@ -170,3 +170,13 @@ test('startup eligibility uses a masked DD/MM/YYYY date field', async () => {
   assert.match(html, /DD\/MM\/AAAA/);
   assert.match(app, /const match = \/\^\(\\d\{2\}\)\\\/\(\\d\{2\}\)\\\/\(\\d\{4\}\)\$\//);
 });
+
+test('manual startup confirmation survives local-state restoration and is not reset on boot', async () => {
+  const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  const restoreStart = app.indexOf('const restored = restoreLocalState');
+  const restoreBlock = app.slice(restoreStart, restoreStart + 1100);
+  assert.match(restoreBlock, /const savedMode = \$\('irpfStartupManual'\)\.value/);
+  assert.match(restoreBlock, /\$\('irpfStartupManual'\)\.value = 'manual'/);
+  assert.doesNotMatch(restoreBlock, /\$\('irpfStartupManual'\)\.value='no'/);
+  assert.match(restoreBlock, /\$\('irpfStartupEnabled'\)\.checked = true/);
+});

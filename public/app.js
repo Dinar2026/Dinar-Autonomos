@@ -575,9 +575,26 @@ $('addIncome').addEventListener('click',()=>{createIncomeRow();update();}); $('a
 $('year').addEventListener('change',()=>setText('headerYear',$('year').value)); $('headerYear').textContent=$('year').value;
 $('territory').addEventListener('change',()=>{ if($('territory').value==='canary') $('region').value='canary'; else if($('territory').value==='common' && $('region').value==='canary') $('region').value='andalusia'; update(); }); $('region').addEventListener('change',()=>{ $('irpfAutonomousMinimum').dataset.userEdited=''; updateRegionalMinimumDefault(); update(); }); $('irpfRegime').addEventListener('change',update); $('year').addEventListener('change',update);
 const restored = restoreLocalState(loadLocalState(browserStorage, LOCAL_STATE_KEY));
-if (restored && $('irpfApplyStartup').checked && !['yes','manual','parameters'].includes($('irpfStartupManual').value)) {
-  const hasParameterData = Boolean($('irpfStartDate').value || $('irpfFirstPositiveYear').value);
-  $('irpfStartupManual').value = hasParameterData ? 'no' : 'manual';
+// No sobrescribir el modo de activación restaurado: hacerlo aquí anulaba la
+// confirmación manual guardada y devolvía el motor a la validación por fecha.
+if (!restored) {
+  $('irpfStartupManual').value = 'no';
+} else if ($('irpfApplyStartup').checked) {
+  const savedMode = $('irpfStartupManual').value;
+  if (!['manual','parameters'].includes(savedMode)) {
+    // Compatibilidad con datos guardados por versiones anteriores: una casilla
+    // principal marcada representa una elección manual explícita.
+    $('irpfStartupManual').value = 'manual';
+    $('irpfStartDate').value = '';
+    $('irpfFirstPositiveYear').value = '';
+    $('irpfPreviousActivity').value = 'unknown';
+    $('irpfFormerEmployer').value = 'unknown';
+    $('irpfPriorActivityReductions').value = '0';
+  }
+  $('irpfStartupEnabled').checked = true;
+} else {
+  $('irpfStartupManual').value = 'no';
+  $('irpfStartupEnabled').checked = false;
 }
 if (!restored) {
   createIncomeRow({category:'services',operation:'national',amount:4000}); createIncomeRow({category:'services',operation:'non-eu',amount:1000});
