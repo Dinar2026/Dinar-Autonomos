@@ -1,0 +1,14 @@
+{
+  "name": "dinar-autonomos",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check public/app.js && node --check public/engines/financial.js && node --check public/engines/vat.js && node --check public/engines/reta.js && node --check public/engines/profile.js && node --check public/engines/catalog.js && node --check public/engines/irpf/core.js && node --check public/engines/activity-tax.js && node --check public/engines/expense-rules.js && node --check public/engines/amortization.js && node --check public/engines/local-state.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

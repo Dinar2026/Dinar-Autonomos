@@ -1,0 +1,44 @@
+{
+  "year": 2027,
+  "status": "pending-official-validation",
+  "territories": {
+    "common": {
+      "status": "pending-validation",
+      "regions": "autonomous-communities"
+    },
+    "canary": {
+      "status": "not-implemented"
+    },
+    "ceuta": {
+      "status": "not-implemented"
+    },
+    "melilla": {
+      "status": "not-implemented"
+    },
+    "foral": {
+      "status": "not-implemented"
+    }
+  },
+  "irpf_regimes": {
+    "direct-simplified": "eligibility-pending",
+    "direct-normal": "eligibility-pending",
+    "objective": "eligibility-pending"
+  },
+  "vat_regimes": {
+    "general": "eligibility-pending",
+    "simplified": "eligibility-pending",
+    "agriculture": "eligibility-pending",
+    "used-goods": "eligibility-pending",
+    "equivalence": "eligibility-pending",
+    "exempt": "eligibility-pending",
+    "other": "eligibility-pending"
+  },
+  "reta": {
+    "status": "pending-official-validation",
+    "note": "No reutilizar automáticamente tablas ni tipos de 2026."
+  },
+  "validation": {
+    "official_sources_checked": false,
+    "note": "Pendiente de norma oficial 2027."
+  }
+}

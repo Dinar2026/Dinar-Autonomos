@@ -1,0 +1,113 @@
+# DINAR AUTÓNOMOS — v1.5.0
+
+Calculadora local para estimar cuánto dinero queda disponible a un trabajador autónomo en España, después de gastos de actividad, cotización RETA e IRPF incremental estimado.
+
+**No es un simulador del Modelo 100 ni pretende reproducir una declaración de la Renta.** El objetivo es ofrecer una previsión orientativa de neto mensual y anual.
+
+## Cambios de v1.5.0
+
+- El cálculo del IRPF incremental se centraliza en una función que compara la cuota estimada con actividad y sin actividad, manteniendo las otras rentas, la base del ahorro y los mínimos introducidos.
+- Las retenciones y pagos fraccionados no alteran el coste fiscal incremental; solo afectan al saldo provisional de la cuota.
+- Se incorporan las 15 escalas autonómicas de régimen común para el ejercicio 2026: Cataluña, Galicia, Andalucía, Asturias, Cantabria, La Rioja, Murcia, Comunitat Valenciana, Aragón, Castilla-La Mancha, Canarias, Extremadura, Illes Balears, Madrid y Castilla y León.
+- Las escalas de Valencia y Extremadura se actualizan con sus respectivas leyes autonómicas posteriores al resumen de Hacienda de abril de 2026.
+- Se incorporan los mínimos básicos autonómicos del contribuyente cuando difieren del mínimo estatal. El usuario puede ajustar el total para incluir edad, descendientes, ascendientes y discapacidad.
+- Canarias utiliza su escala autonómica de IRPF 2026; el IGIC y sus particularidades indirectas siguen fuera del cálculo.
+- Los campos de otras rentas ahora aclaran que deben introducirse rendimientos netos reducidos y bases del ahorro, no ingresos brutos ni importes netos bancarios.
+- Se añade un campo para otras reducciones de la base general, introducidas manualmente y sin validación automática de requisitos o límites.
+- País Vasco y Navarra mantienen motores forales pendientes; Ceuta y Melilla también requieren tratamiento específico.
+- 2027 continúa pendiente de validación y no reutiliza automáticamente las escalas de 2026.
+
+## Cambios de v1.4.0
+
+- Guardado automático local de los campos básicos, perfil, parámetros, ingresos, gastos, activos y operaciones de IVA.
+- Recuperación de los datos al volver a abrir o actualizar la aplicación.
+- Opción para borrar todos los datos guardados en el navegador y volver a los valores iniciales.
+- No se envían los datos a un servidor ni se requiere cuenta. El guardado depende de que el navegador permita almacenamiento local y de que el usuario no borre sus datos del navegador.
+- Avisos en la calculadora sobre las hipótesis de deducibilidad del modo rápido y el tratamiento de gastos no confirmados en el modo detallado.
+- Corrección de la conexión RETA: la estimación del tramo utiliza el rendimiento fiscal derivado de gastos confirmados, no todos los pagos de caja registrados.
+- Se aclara que el IRPF descontado es el incremento atribuible a la actividad, no el IRPF total de la declaración.
+
+## Cambios de v1.3.0
+
+- El resultado incluye una tabla de desglose con columnas de importe anual y media mensual.
+- Se muestran ingresos, gastos desembolsados, cuota RETA, resultado antes de IRPF, IRPF incremental y neto disponible.
+- Gastos, RETA e IRPF aparecen con signo negativo para que la operación se lea como una cuenta sencilla.
+- La cifra mensual es siempre la media anual dividida entre 12; no representa necesariamente el dinero que entra o sale en cada mes concreto.
+
+## Interfaz
+
+La aplicación sigue el patrón de navegación de la aplicación DINAR original, manteniendo ambos proyectos independientes:
+
+- **Calculadora:** pantalla simple con ingresos, gastos, cuota de autónomos y periodicidad. El resultado anual y la media mensual aparecen destacados.
+- **Parámetros:** perfil fiscal y territorial, configuración RETA, hipótesis fiscales, desglose detallado de ingresos y gastos, amortizaciones, IVA y ajustes para afinar la estimación.
+- Los datos de ambos niveles permanecen en la página al cambiar de pestaña o de nivel de detalle y se guardan localmente en el navegador.
+- El modo detallado sustituye los totales del modo básico como fuente del cálculo; la pantalla Calculadora indica cuándo el resultado procede del desglose de Parámetros.
+
+## Qué estima
+
+- Ingresos y gastos desembolsados de la actividad.
+- Cuotas RETA, separadas de los gastos generales.
+- Rendimiento fiscal aproximado a partir de los gastos marcados o estimados como deducibles.
+- IRPF incremental atribuible a la actividad, comparando una estimación con actividad frente a otra sin actividad y manteniendo las otras rentas introducidas.
+- Dinero disponible anual y promedio mensual (neto anual dividido entre 12).
+- Desglose comparativo anual / media mensual: ingresos, gastos desembolsados, RETA, resultado antes de IRPF, IRPF incremental y neto disponible.
+- IVA en un libro aritmético separado; el IVA no se suma al ingreso ni se resta como gasto recuperable en el neto.
+
+Las retenciones y pagos fraccionados son anticipos fiscales: no se vuelven a restar del dinero disponible después de estimar el IRPF anual. Las amortizaciones reducen el rendimiento fiscal, pero no se tratan como una salida de caja del año.
+
+## Parámetros fiscales
+
+- Parámetros por ejercicio separados en `public/data/fiscal-years/`.
+- Estimación RETA 2026 con tramos, bases, tipos y regularización aproximada. El tramo se estima a partir del rendimiento fiscal calculado y las cuotas RETA abonadas.
+- IRPF parcial 2026: escala general estatal, escalas autonómicas de las 15 CCAA de régimen común, escala del ahorro, mínimos agregados por ámbito, reducción por inicio de actividad y comparación incremental con/sin actividad.
+- Gastos de difícil justificación 2026 según el estado incorporado en el motor.
+- Reglas asistidas para suministros de vivienda, manutención, seguro de enfermedad y vehículos.
+- Amortización lineal ordinaria según tablas incluidas, con prorrateo y porcentaje de afectación.
+
+## Límites importantes
+
+- El IRPF es parcial y orientativo; no calcula una declaración Modelo 100 ni todas las circunstancias personales, familiares, reducciones o deducciones.
+- Las escalas autonómicas 2026 están incorporadas para las 15 CCAA de régimen común. No se calcula la tributación foral de País Vasco/Navarra ni el régimen especial de Ceuta/Melilla. En Canarias se estima IRPF, pero no IGIC.
+- Algunos perfiles y regímenes especiales devuelven estado pendiente.
+- La deducibilidad de los gastos no se determina automáticamente en todos los casos; la clasificación del usuario no sustituye la comprobación documental y normativa.
+- El motor RETA no sustituye Importass ni la regularización oficial de TGSS; no cubre todas las bonificaciones y situaciones especiales.
+- El IVA es un libro aritmético y no una liquidación del modelo 303.
+- Si faltan datos o parámetros validados, el neto después de IRPF puede mostrarse como pendiente. No se inventa una cifra para rellenar el resultado.
+
+## Fuentes oficiales de parámetros 2026
+
+- Ministerio de Hacienda, *Tributación Autonómica. Medidas 2026*, Capítulo I, actualizado a 23/09/2026, resumen de escalas y mínimos: https://www.hacienda.gob.es/SGFAL/FinanciacionTerritorial/Autonomica/Capitulo-I-Tributacion-Autonomica-2026.pdf
+- Ministerio de Hacienda, *Tributación Autonómica. Medidas 2026*, Capítulo IV, detalle por comunidad: https://www.hacienda.gob.es/SGFAL/FinanciacionTerritorial/Autonomica/Capitulo-IV-Tributacion-Autonomica-2026.pdf
+- Comunitat Valenciana: Ley 5/2026, de 31 de julio, artículo 18, con efectos desde 01/01/2026: https://www.boe.es/eli/es-vc/l/2026/07/31/5
+- Extremadura: Ley 2/2026, de 3 de agosto, disposición final segunda: https://www.boe.es/eli/es-ex/l/2026/08/03/2
+- Ley 35/2006, del IRPF: https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764
+
+## Ejecutar localmente
+
+Requiere Node.js 18 o superior para servidor y tests.
+
+```bash
+npm test
+npm run check
+npm start
+```
+
+Abrir `http://localhost:4173`.
+
+## Estructura
+
+```text
+public/
+  engines/             # Motores financieros y fiscales
+  data/fiscal-years/   # Parámetros por ejercicio
+  app.js
+  index.html
+  styles.css
+src/
+  server.js
+tests/                 # Tests unitarios, persistencia local y estructura UI
+```
+
+## Publicación
+
+Preparado para GitHub Pages mediante el workflow incluido. No se publica automáticamente desde este ZIP.

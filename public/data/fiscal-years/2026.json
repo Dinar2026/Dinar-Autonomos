@@ -1,0 +1,767 @@
+{
+  "year": 2026,
+  "status": "partial-validated",
+  "territories": {
+    "common": {
+      "status": "partial-validated",
+      "regions": [
+        "catalonia",
+        "galicia",
+        "andalusia",
+        "asturias",
+        "cantabria",
+        "rioja",
+        "murcia",
+        "valencia",
+        "aragon",
+        "castile-la-mancha",
+        "canary",
+        "extremadura",
+        "balearic",
+        "madrid",
+        "castile-leon"
+      ]
+    },
+    "canary": {
+      "status": "irpf-common-regime-scale-implemented-igic-pending",
+      "region": "canary"
+    },
+    "ceuta": {
+      "status": "not-implemented"
+    },
+    "melilla": {
+      "status": "not-implemented"
+    },
+    "foral": {
+      "status": "not-implemented"
+    }
+  },
+  "irpf": {
+    "status": "partial-estimate",
+    "implemented": [
+      "general-state-scale",
+      "savings-scale",
+      "aggregate-minimum-offset",
+      "withholding-and-prepayment-offset",
+      "all-15-common-regime-autonomous-general-scales-2026",
+      "region-specific-default-taxpayer-minimums-2026",
+      "incremental-irpf-delta-without-activity",
+      "manual-general-base-reduction-input"
+    ],
+    "pending": [
+      "full-activity-adjustments",
+      "reductions",
+      "loss-carryforwards",
+      "family-minimum-detail",
+      "joint-assessment",
+      "state-deductions",
+      "regional-deductions",
+      "all-other-income-categories",
+      "full-differential"
+    ],
+    "simplified_direct_expense_difficult_justification": {
+      "rate": 10,
+      "limit": 3000,
+      "status": "validated-official-2026",
+      "source": "Real Decreto-ley 43/2026, de 24 de noviembre; AEAT Novedades de normativa 2026"
+    },
+    "tables": {
+      "generalState": [
+        {
+          "upTo": 12450,
+          "rate": 9.5
+        },
+        {
+          "upTo": 20200,
+          "rate": 12
+        },
+        {
+          "upTo": 35200,
+          "rate": 15
+        },
+        {
+          "upTo": 60000,
+          "rate": 18.5
+        },
+        {
+          "upTo": 300000,
+          "rate": 22.5
+        },
+        {
+          "upTo": null,
+          "rate": 24.5
+        }
+      ],
+      "generalAutonomous": {
+        "andalusia": [
+          {
+            "upTo": 13000,
+            "rate": 9.5
+          },
+          {
+            "upTo": 21100,
+            "rate": 12
+          },
+          {
+            "upTo": 35200,
+            "rate": 15
+          },
+          {
+            "upTo": 60000,
+            "rate": 18.5
+          },
+          {
+            "upTo": null,
+            "rate": 22.5
+          }
+        ],
+        "catalonia": [
+          {
+            "upTo": 12500,
+            "rate": 9.5
+          },
+          {
+            "upTo": 22000,
+            "rate": 12.5
+          },
+          {
+            "upTo": 33000,
+            "rate": 16
+          },
+          {
+            "upTo": 53000,
+            "rate": 19
+          },
+          {
+            "upTo": 90000,
+            "rate": 21.5
+          },
+          {
+            "upTo": 120000,
+            "rate": 23.5
+          },
+          {
+            "upTo": 175000,
+            "rate": 24.5
+          },
+          {
+            "upTo": null,
+            "rate": 25.5
+          }
+        ],
+        "galicia": [
+          {
+            "upTo": 12985.35,
+            "rate": 9
+          },
+          {
+            "upTo": 21068.6,
+            "rate": 11.65
+          },
+          {
+            "upTo": 35200,
+            "rate": 14.9
+          },
+          {
+            "upTo": 60000,
+            "rate": 18.4
+          },
+          {
+            "upTo": null,
+            "rate": 22.5
+          }
+        ],
+        "asturias": [
+          {
+            "upTo": 12450,
+            "rate": 9
+          },
+          {
+            "upTo": 17707.2,
+            "rate": 12
+          },
+          {
+            "upTo": 33007.2,
+            "rate": 14
+          },
+          {
+            "upTo": 53407.2,
+            "rate": 19.2
+          },
+          {
+            "upTo": 70000,
+            "rate": 21.5
+          },
+          {
+            "upTo": 90000,
+            "rate": 22.5
+          },
+          {
+            "upTo": 175000,
+            "rate": 25
+          },
+          {
+            "upTo": null,
+            "rate": 26
+          }
+        ],
+        "cantabria": [
+          {
+            "upTo": 13000,
+            "rate": 8.5
+          },
+          {
+            "upTo": 21000,
+            "rate": 11
+          },
+          {
+            "upTo": 35200,
+            "rate": 14.5
+          },
+          {
+            "upTo": 60000,
+            "rate": 18
+          },
+          {
+            "upTo": 90000,
+            "rate": 22.5
+          },
+          {
+            "upTo": null,
+            "rate": 24.5
+          }
+        ],
+        "rioja": [
+          {
+            "upTo": 12450,
+            "rate": 8
+          },
+          {
+            "upTo": 20200,
+            "rate": 10.6
+          },
+          {
+            "upTo": 35200,
+            "rate": 13.6
+          },
+          {
+            "upTo": 40000,
+            "rate": 17.8
+          },
+          {
+            "upTo": 50000,
+            "rate": 18.3
+          },
+          {
+            "upTo": 60000,
+            "rate": 19
+          },
+          {
+            "upTo": 120000,
+            "rate": 24.5
+          },
+          {
+            "upTo": null,
+            "rate": 27
+          }
+        ],
+        "murcia": [
+          {
+            "upTo": 12450,
+            "rate": 9.5
+          },
+          {
+            "upTo": 20200,
+            "rate": 11.2
+          },
+          {
+            "upTo": 34000,
+            "rate": 13.3
+          },
+          {
+            "upTo": 60000,
+            "rate": 17.9
+          },
+          {
+            "upTo": null,
+            "rate": 22.5
+          }
+        ],
+        "valencia": [
+          {
+            "upTo": 12000,
+            "rate": 8.8
+          },
+          {
+            "upTo": 22000,
+            "rate": 11.7
+          },
+          {
+            "upTo": 32000,
+            "rate": 14.6
+          },
+          {
+            "upTo": 42000,
+            "rate": 17
+          },
+          {
+            "upTo": 52000,
+            "rate": 19.4
+          },
+          {
+            "upTo": 62000,
+            "rate": 21.9
+          },
+          {
+            "upTo": 72000,
+            "rate": 24.4
+          },
+          {
+            "upTo": 100000,
+            "rate": 26.1
+          },
+          {
+            "upTo": 150000,
+            "rate": 27.35
+          },
+          {
+            "upTo": 200000,
+            "rate": 28.35
+          },
+          {
+            "upTo": null,
+            "rate": 29.35
+          }
+        ],
+        "aragon": [
+          {
+            "upTo": 13072.5,
+            "rate": 9.5
+          },
+          {
+            "upTo": 21210,
+            "rate": 12
+          },
+          {
+            "upTo": 36960,
+            "rate": 15
+          },
+          {
+            "upTo": 52500,
+            "rate": 18.5
+          },
+          {
+            "upTo": 60000,
+            "rate": 20.5
+          },
+          {
+            "upTo": 80000,
+            "rate": 23
+          },
+          {
+            "upTo": 90000,
+            "rate": 24
+          },
+          {
+            "upTo": 130000,
+            "rate": 25
+          },
+          {
+            "upTo": null,
+            "rate": 25.5
+          }
+        ],
+        "castile-la-mancha": [
+          {
+            "upTo": 12450,
+            "rate": 9.5
+          },
+          {
+            "upTo": 20200,
+            "rate": 12
+          },
+          {
+            "upTo": 35200,
+            "rate": 15
+          },
+          {
+            "upTo": 60000,
+            "rate": 18.5
+          },
+          {
+            "upTo": null,
+            "rate": 22.5
+          }
+        ],
+        "canary": [
+          {
+            "upTo": 13748,
+            "rate": 9
+          },
+          {
+            "upTo": 19422,
+            "rate": 11.5
+          },
+          {
+            "upTo": 35924,
+            "rate": 14
+          },
+          {
+            "upTo": 57566,
+            "rate": 18.5
+          },
+          {
+            "upTo": 93268,
+            "rate": 23.5
+          },
+          {
+            "upTo": 123745,
+            "rate": 25
+          },
+          {
+            "upTo": null,
+            "rate": 26
+          }
+        ],
+        "extremadura": [
+          {
+            "upTo": 12450,
+            "rate": 7.75
+          },
+          {
+            "upTo": 20200,
+            "rate": 9.75
+          },
+          {
+            "upTo": 24200,
+            "rate": 16
+          },
+          {
+            "upTo": 35200,
+            "rate": 17.5
+          },
+          {
+            "upTo": 60000,
+            "rate": 21
+          },
+          {
+            "upTo": 80200,
+            "rate": 23.5
+          },
+          {
+            "upTo": 99200,
+            "rate": 24
+          },
+          {
+            "upTo": 120200,
+            "rate": 24.5
+          },
+          {
+            "upTo": null,
+            "rate": 25
+          }
+        ],
+        "balearic": [
+          {
+            "upTo": 10000,
+            "rate": 9
+          },
+          {
+            "upTo": 18000,
+            "rate": 11.25
+          },
+          {
+            "upTo": 30000,
+            "rate": 14.25
+          },
+          {
+            "upTo": 48000,
+            "rate": 17.5
+          },
+          {
+            "upTo": 70000,
+            "rate": 19
+          },
+          {
+            "upTo": 90000,
+            "rate": 21.75
+          },
+          {
+            "upTo": 120000,
+            "rate": 22.75
+          },
+          {
+            "upTo": 175000,
+            "rate": 23.75
+          },
+          {
+            "upTo": null,
+            "rate": 24.75
+          }
+        ],
+        "madrid": [
+          {
+            "upTo": 13362.22,
+            "rate": 8.5
+          },
+          {
+            "upTo": 19004.63,
+            "rate": 10.7
+          },
+          {
+            "upTo": 35425.68,
+            "rate": 12.8
+          },
+          {
+            "upTo": 57320.4,
+            "rate": 17.4
+          },
+          {
+            "upTo": null,
+            "rate": 20.5
+          }
+        ],
+        "castile-leon": [
+          {
+            "upTo": 12450,
+            "rate": 9
+          },
+          {
+            "upTo": 20200,
+            "rate": 12
+          },
+          {
+            "upTo": 35200,
+            "rate": 14
+          },
+          {
+            "upTo": 53407.2,
+            "rate": 18.5
+          },
+          {
+            "upTo": null,
+            "rate": 21.5
+          }
+        ]
+      },
+      "savingsHalf": [
+        {
+          "upTo": 6000,
+          "rate": 9.5
+        },
+        {
+          "upTo": 50000,
+          "rate": 10.5
+        },
+        {
+          "upTo": 200000,
+          "rate": 11.5
+        },
+        {
+          "upTo": 300000,
+          "rate": 13.5
+        },
+        {
+          "upTo": null,
+          "rate": 15
+        }
+      ],
+      "minimumStateDefault": 5550,
+      "minimumAutonomousDefault": {
+        "catalonia": 5550,
+        "galicia": 5789,
+        "andalusia": 5790,
+        "asturias": 6105,
+        "cantabria": 5550,
+        "rioja": 5550,
+        "murcia": 5550,
+        "valencia": 6105,
+        "aragon": 5550,
+        "castile-la-mancha": 5550,
+        "canary": 5606,
+        "extremadura": 5550,
+        "balearic": 5550,
+        "madrid": 5956.65,
+        "castile-leon": 5550
+      }
+    },
+    "sources": {
+      "autonomousScales": "Ministerio de Hacienda, Tributación Autonómica. Medidas 2026, Capítulo IV, actualización 29/04/2026; tablas 1–25.",
+      "law": "Ley 35/2006 del IRPF, artículos 63, 74 y 76.",
+      "valenciaScale2026": "Ley 5/2026, de 31 de julio, artículo 18; efectos desde 01/01/2026; BOE-A-2026-19331.",
+      "extremaduraScale2026": "Ley 2/2026, de 3 de agosto, disposición final segunda; BOE-A-2026-17839."
+    },
+    "validationNote": "Las escalas autonómicas generales 2026 están incorporadas para las 15 comunidades de régimen común. Valencia y Extremadura se han actualizado con sus leyes posteriores al resumen de Hacienda de abril de 2026. La estimación continúa siendo parcial: no equivale a una liquidación completa."
+  },
+  "reta": {
+    "status": "validated-official",
+    "source": "Orden PJC/297/2026, artículo 18"
+  },
+  "validation": {
+    "official_sources_checked": true,
+    "note": "El cálculo IRPF solo ofrece una estimación parcial de cuota antes de deducciones y ajustes no incorporados. No debe interpretarse como liquidación completa ni como resultado definitivo de la declaración."
+  },
+  "amortization": {
+    "status": "partial-validated",
+    "direct-simplified": [
+      {
+        "id": "buildings",
+        "label": "Edificios y construcciones",
+        "maxRate": 3,
+        "maxYears": 68
+      },
+      {
+        "id": "installations-furniture",
+        "label": "Instalaciones, mobiliario, enseres y resto de inmovilizado material",
+        "maxRate": 10,
+        "maxYears": 20
+      },
+      {
+        "id": "machinery",
+        "label": "Maquinaria",
+        "maxRate": 12,
+        "maxYears": 18
+      },
+      {
+        "id": "transport",
+        "label": "Elementos de transporte",
+        "maxRate": 16,
+        "maxYears": 14
+      },
+      {
+        "id": "computers-software",
+        "label": "Equipos informáticos y programas",
+        "maxRate": 26,
+        "maxYears": 10
+      },
+      {
+        "id": "tools",
+        "label": "Útiles y herramientas",
+        "maxRate": 30,
+        "maxYears": 8
+      },
+      {
+        "id": "livestock-cattle",
+        "label": "Ganado vacuno, porcino, ovino y caprino",
+        "maxRate": 16,
+        "maxYears": 14
+      },
+      {
+        "id": "livestock-equine-fruit",
+        "label": "Ganado equino y frutales no cítricos",
+        "maxRate": 8,
+        "maxYears": 25
+      },
+      {
+        "id": "citrus-vineyards",
+        "label": "Frutales cítricos y viñedos",
+        "maxRate": 4,
+        "maxYears": 50
+      },
+      {
+        "id": "olive-groves",
+        "label": "Olivar",
+        "maxRate": 2,
+        "maxYears": 100
+      }
+    ],
+    "direct-normal": [
+      {
+        "id": "industrial-buildings",
+        "label": "Edificios industriales",
+        "maxRate": 3,
+        "maxYears": 68
+      },
+      {
+        "id": "commercial-buildings",
+        "label": "Edificios comerciales, administrativos, servicios y viviendas",
+        "maxRate": 2,
+        "maxYears": 100
+      },
+      {
+        "id": "installations",
+        "label": "Resto de instalaciones",
+        "maxRate": 10,
+        "maxYears": 20
+      },
+      {
+        "id": "machinery",
+        "label": "Maquinaria",
+        "maxRate": 12,
+        "maxYears": 18
+      },
+      {
+        "id": "medical-equipment",
+        "label": "Equipos médicos y asimilados",
+        "maxRate": 15,
+        "maxYears": 14
+      },
+      {
+        "id": "internal-transport",
+        "label": "Elementos de transporte interno",
+        "maxRate": 10,
+        "maxYears": 20
+      },
+      {
+        "id": "external-transport",
+        "label": "Elementos de transporte externo",
+        "maxRate": 16,
+        "maxYears": 14
+      },
+      {
+        "id": "trucks",
+        "label": "Autocamiones",
+        "maxRate": 20,
+        "maxYears": 10
+      },
+      {
+        "id": "furniture",
+        "label": "Mobiliario y enseres",
+        "maxRate": 10,
+        "maxYears": 20
+      },
+      {
+        "id": "tools",
+        "label": "Útiles y herramientas",
+        "maxRate": 25,
+        "maxYears": 8
+      },
+      {
+        "id": "computer-equipment",
+        "label": "Equipos para procesos de información",
+        "maxRate": 25,
+        "maxYears": 8
+      },
+      {
+        "id": "software",
+        "label": "Sistemas y programas informáticos",
+        "maxRate": 33,
+        "maxYears": 6
+      },
+      {
+        "id": "other-material",
+        "label": "Otros elementos",
+        "maxRate": 10,
+        "maxYears": 20
+      },
+      {
+        "id": "intangible",
+        "label": "Inmovilizado intangible (regla general)",
+        "maxRate": 15,
+        "maxYears": 10
+      }
+    ],
+    "specialRulesPending": [
+      "used-assets",
+      "low-value-assets-immediate-expensing",
+      "small-enterprise-accelerated-depreciation",
+      "freedom-of-depreciation",
+      "leasing",
+      "intangible-specific-rules"
+    ],
+    "sources": [
+      "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2025/7-cumplimentacion-irpf/7_4-rendimientos-actividades-economicas/7_4_2-regimen-estimacion-directa/7_4_2_3-gastos-fiscalmente-deducibles/dotaciones-amortizacion-estimacion-directa-simplificada.html",
+      "https://www.boe.es/buscar/pdf/2014/BOE-A-2014-12328-consolidado.pdf"
+    ]
+  }
+}

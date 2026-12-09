@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="#10111b" name="theme-color"/><meta content="Calculadora financiera para autónomos en España." name="description"/>
+<title>DINAR · Autónomos</title><link href="./dinar-icon.png" rel="icon" type="image/png"/>
+<link href="./styles.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><a class="brand" href="./"><img alt="" src="./dinar-icon.png"/> <span>DINAR</span></a><span class="year-tag">AUTÓNOMOS · <span id="headerYear">2026</span></span></header>
+<main><section class="intro"><div><p class="eyebrow">TU ACTIVIDAD, MÁS CLARA</p><h1>Calcula tu neto como autónomo.</h1><p class="muted">Introduce tus ingresos y gastos y descubre cuánto te queda al mes y al año.</p></div></section><nav aria-label="Secciones principales" class="main-tabs"><button aria-selected="true" class="main-tab active" data-tab="calculator" type="button">Calculadora</button><button aria-selected="false" class="main-tab" data-tab="parameters" type="button">Parámetros</button></nav><section id="calculatorPanel"><section class="panel" id="quickPanel"><div aria-live="polite" class="notice mode-notice hidden" id="calculatorModeNotice">El resultado utiliza el desglose detallado de la pestaña Parámetros.</div><p class="hint region-hint">El perfil inicial usa Andalucía como ejemplo. Si tu residencia fiscal es otra, cámbiala en Parámetros.</p>
+<div class="card">
+<div class="section-head"><div><p class="eyebrow">TU ACTIVIDAD</p><h2>Ingresos y gastos</h2></div><span class="mode-label">Cálculo básico</span></div>
+<div class="period-switch"><label for="quickPeriod">Periodicidad de los importes</label><select id="quickPeriod"><option value="monthly">Mensuales</option><option value="annual">Anuales</option></select></div>
+<div class="form-grid">
+<label>Ingresos facturados <span class="sub">(sin IVA, €)</span><input id="quickIncome" min="0" step="0.01" type="number" value="5000"/></label>
+<label>Gastos del negocio <span class="sub">(sin IVA deducible, €)</span><input id="quickExpenses" min="0" step="0.01" type="number" value="800"/></label>
+<label>Cuota de autónomos <span class="sub">(€)</span><input id="quickReta" min="0" step="0.01" type="number" value="350"/></label>
+</div>
+<p class="hint">Importes sin IVA. Para una estimación sencilla, introduce los gastos totales del negocio y la cuota de autónomos.</p>
+</div>
+<div class="card result-card">
+<p class="eyebrow">DINERO DISPONIBLE ESTIMADO</p>
+<div aria-live="polite" class="net-summary"><div class="net-annual"><span>NETO DISPONIBLE AL AÑO</span><strong id="quickNetAnnual">Pendiente</strong></div><div class="net-monthly"><span>NETO DISPONIBLE AL MES</span><strong id="quickNetMonthly">Pendiente</strong><small>Media anual ÷ 12</small></div></div>
+<p class="muted">Es el dinero estimado que queda después de gastos del negocio, cuota RETA e IRPF atribuible a la actividad. El IVA queda fuera. La cifra mensual es una media: los ingresos y pagos reales pueden variar entre meses.</p>
+<div class="net-breakdown-wrap"><table class="net-breakdown"><thead><tr><th>Desglose</th><th>Anual</th><th>Media mensual</th></tr></thead><tbody><tr><th scope="row">Ingresos</th><td id="quickIncomeOut">—</td><td id="quickIncomeMonthlyOut">—</td></tr><tr><th scope="row">Gastos desembolsados</th><td id="quickExpensesOut">—</td><td id="quickExpensesMonthlyOut">—</td></tr><tr><th scope="row">Cuotas RETA</th><td id="quickRetaOut">—</td><td id="quickRetaMonthlyOut">—</td></tr><tr class="subtotal"><th scope="row">Antes de IRPF</th><td id="quickBeforeTaxAnnual">—</td><td id="quickBeforeTaxMonthly">—</td></tr><tr><th scope="row">IRPF incremental estimado</th><td id="quickIrpfImpact">Pendiente</td><td id="quickIrpfMonthlyImpact">Pendiente</td></tr><tr class="net-total"><th scope="row">NETO DISPONIBLE</th><td id="quickNetAnnualBreakdown">Pendiente</td><td id="quickNetMonthlyBreakdown">Pendiente</td></tr></tbody></table></div>
+<div class="notice warning" id="quickNetEstimateNotice" aria-live="polite">Estimación parcial, no liquidación oficial. El IRPF incremental compara la cuota estimada con actividad frente a la cuota estimada sin esa actividad, manteniendo las otras rentas introducidas. No se resta dos veces lo ya pagado mediante retenciones o pagos fraccionados. IVA excluido.</div>
+</div>
+</section></section><section class="hidden" id="parametersPanel"><section class="card local-data-card"><div class="section-head"><div><p class="eyebrow">PRIVACIDAD Y DATOS</p><h2>Datos de esta calculadora</h2></div><button class="remove-row" id="clearLocalData" type="button">Borrar datos guardados</button></div><p class="hint" id="localSaveStatus" aria-live="polite">Los datos se guardan automáticamente en este dispositivo. No se envían a DINAR ni a ningún servidor.</p></section><section class="profile card">
+<div class="section-head"><div><p class="eyebrow">TU PERFIL</p><h2>Configura tu actividad</h2></div><span class="status">Valores de ejemplo · editables</span></div>
+<div class="form-grid">
+<label>Tipo de autónomo<select id="profile"><option selected="" value="individual">Autónomo individual</option><option value="societario">Autónomo societario</option><option value="colaborador">Autónomo colaborador</option><option value="agrario">Autónomo agrario</option><option value="artista">Artista</option><option value="other">Otro perfil</option></select></label>
+<label>Actividad<select id="activity"><option selected="" value="professional">Profesional</option><option value="business">Empresarial</option><option value="agricultural">Agrícola o ganadera</option><option value="artistic">Artística o cultural</option><option value="other">Otra</option></select></label>
+<label>Territorio fiscal<select id="territory"><option selected="" value="common">Territorio común</option><option value="canary">Canarias · IGIC</option><option value="ceuta">Ceuta</option><option value="melilla">Melilla</option><option value="foral">País Vasco / Navarra</option></select></label>
+<label id="regionField">Comunidad autónoma<select id="region"><option value="">Selecciona tu comunidad autónoma</option><option selected="selected" value="andalusia">Andalucía</option><option value="aragon">Aragón</option><option value="asturias">Principado de Asturias</option><option value="balearic">Illes Balears</option><option value="cantabria">Cantabria</option><option value="castile-la-mancha">Castilla-La Mancha</option><option value="castile-leon">Castilla y León</option><option value="catalonia">Cataluña</option><option value="canary">Canarias · IGIC</option><option value="extremadura">Extremadura</option><option value="galicia">Galicia</option><option value="madrid">Comunidad de Madrid</option><option value="murcia">Región de Murcia</option><option value="rioja">La Rioja</option><option value="valencia">Comunitat Valenciana</option></select></label>
+<label>Régimen IRPF<select id="irpfRegime"><option selected="" value="direct-simplified">Estimación directa simplificada</option><option value="direct-normal">Estimación directa normal</option><option value="objective">Estimación objetiva (módulos)</option><option value="not-applicable">No determinado / otro</option></select></label>
+<label>Régimen de IVA<select id="vatRegime"><option selected="" value="general">Régimen general</option><option value="simplified">Régimen simplificado</option><option value="agriculture">Agricultura, ganadería y pesca</option><option value="used-goods">Bienes usados, arte, antigüedades y colección</option><option value="equivalence">Recargo de equivalencia</option><option value="exempt">Actividad exenta / sin obligación de repercutir</option><option value="other">Otro / pendiente de determinar</option></select></label>
+<label>Ejercicio fiscal<select id="year"><option value="2026">2026 · IRPF parcial / RETA ordinario validado</option><option value="2027">2027 · Parámetros pendientes de validación</option></select></label>
+</div>
+<div aria-live="polite" class="profile-validation" id="profileValidation" role="status"></div>
+<p class="hint">Estos campos describen tu situación y preparan el motor fiscal. La selección no confirma por sí sola que puedas acogerte a un régimen: los requisitos legales y las compatibilidades están pendientes de validación por ejercicio.</p>
+</section><section aria-labelledby="retaHeading" class="card reta-card">
+<div class="section-head"><div><p class="eyebrow">COTIZACIÓN A LA SEGURIDAD SOCIAL</p><h2 id="retaHeading">Estimación de cuota RETA</h2></div><span class="mode-label">Según rendimiento</span></div>
+<div class="form-grid">
+<label>Meses en alta durante el ejercicio<input id="retaMonths" max="12" min="1" step="1" type="number" value="12"/></label>
+<label>Gastos genéricos aplicables<select id="retaGenericRate"><option selected="" value="7">7 % · Régimen general</option><option value="3">3 % · Supuestos societarios que cumplen requisitos</option></select></label>
+<label>Base provisional elegida (€/mes)<input id="retaProvisionalBase" max="5101.20" min="653.59" step="0.01" type="number" value="1601.31"/></label>
+<label>Ejercicio de cálculo<input id="retaYearDisplay" readonly="" type="text" value="2026"/></label>
+</div>
+<div class="result-lines reta-results">
+<div><span>Rendimiento neto computable medio</span><b id="retaMonthlyNet">—</b></div>
+<div><span>Tramo estimado</span><b id="retaBracket">—</b></div>
+<div><span>Horquilla de bases del tramo</span><b id="retaBaseRange">—</b></div>
+<div><span>Base ajustada al tramo</span><b id="retaFinalBase">—</b></div>
+<div><span>Tipo total aplicado</span><b id="retaRate">—</b></div>
+<div><span>Cuota mensual estimada</span><b id="retaMonthlyQuota">—</b></div>
+<div><span>Cuota anual estimada</span><b id="retaAnnualQuota">—</b></div>
+<div class="total"><span>Regularización estimada frente a la base elegida</span><b id="retaRegularisation">—</b></div>
+</div>
+<p aria-live="polite" class="hint" id="retaNotice">La estimación utiliza el resultado de actividad introducido en el modo seleccionado. Cambia al modificar ingresos, gastos o cuota RETA.</p>
+<p class="hint">El cálculo presupone RETA ordinario, sin bonificaciones ni particularidades. La cuota definitiva depende de los rendimientos computables comunicados por la Administración y de la regularización de la TGSS.</p>
+</section><section class="card" id="quickTaxParams"><div class="section-head"><div><p class="eyebrow">AJUSTES DEL CÁLCULO RÁPIDO</p><h2>Tratamiento fiscal de los gastos</h2></div></div><label class="checkline"><input checked="" id="quickAllExpensesDeductible" type="checkbox"/> Estimar que todos los gastos introducidos son fiscalmente deducibles</label><p class="hint">Es una hipótesis simplificada para obtener una orientación. Desmárcala si parte de tus gastos no es deducible y especifica el importe fiscalmente deducible.</p><label>De esos gastos, importe fiscalmente deducible confirmado (€)<input id="quickTaxExpenses" min="0" step="0.01" type="number" value="0"/></label><label>Retenciones soportadas <span class="sub">(€)</span><input id="quickWithholding" min="0" step="0.01" type="number" value="0"/></label></section><nav aria-label="Nivel de detalle" class="mode-tabs"><button aria-pressed="true" class="mode-tab active" data-mode="quick" type="button">Totales</button><button aria-pressed="false" class="mode-tab" data-mode="full" type="button">Desglose detallado</button></nav><section class="panel hidden" id="fullPanel">
+<div class="card">
+<div class="section-head"><div><p class="eyebrow">01 · INGRESOS</p><h2>Desglose de facturación</h2></div><span class="mode-label">Completo</span></div>
+<label>Periodicidad<select id="fullPeriod"><option value="monthly">Mensual</option><option value="annual">Anual</option></select></label>
+<div aria-live="polite" class="rows" id="incomeRows"></div>
+<button class="add-row" id="addIncome" type="button">+ Añadir ingreso</button>
+<p class="hint">Importes sin IVA. Cada línea permite clasificar la operación y registrar retenciones. La clasificación no determina por sí sola el tratamiento fiscal o territorial del IVA.</p>
+</div>
+<div class="card">
+<div class="section-head"><div><p class="eyebrow">02 · GASTOS</p><h2>Desglose por categorías</h2></div></div>
+<div aria-live="polite" class="rows" id="expenseRows"></div>
+<button class="add-row" id="addExpense" type="button">+ Añadir gasto</button>
+<p aria-live="polite" class="hint" id="expenseReviewSummary"></p><p class="hint">Solo los gastos marcados como “Validado por el usuario / asesor” se incorporan al rendimiento fiscal. Algunas categorías muestran reglas asistidas para suministros de vivienda, manutención del titular, seguros de enfermedad y vehículos. Los gastos “No deducibles / uso privado” y las amortizaciones no se incluyen desde este listado. Las cuotas RETA se registran aquí o en el campo específico de pagos, nunca en ambos.</p>
+</div>
+<div class="card">
+<div class="section-head"><div><p class="eyebrow">03 · BIENES DE INVERSIÓN</p><h2>Activos y amortizaciones</h2></div></div>
+<div aria-live="polite" class="rows" id="assetRows"></div>
+<button class="add-row" id="addAsset" type="button">+ Añadir bien de inversión</button>
+<p aria-live="polite" class="hint" id="amortizationSummary"></p><p class="hint">DINAR calcula la amortización lineal ordinaria según la tabla de estimación directa simplificada o normal, prorrateada desde la puesta en funcionamiento y por el porcentaje de afectación. Los bienes usados y los incentivos especiales quedan pendientes de revisión. La amortización reduce el rendimiento fiscal, pero no es una salida de caja del año.</p>
+</div>
+<div class="card">
+<div class="section-head"><div><p class="eyebrow">04 · COTIZACIONES Y ANTICIPOS</p><h2>Pagos realizados</h2></div></div>
+<div class="form-grid">
+<label>Cuota RETA pagada <span class="sub">(mensual o anual según periodicidad)</span><input id="fullReta" min="0" step="0.01" type="number" value="350"/></label>
+<label>Otras retenciones en facturas no registradas por línea <span class="sub">(periodo seleccionado)</span><input id="fullWithholding" min="0" step="0.01" type="number" value="0"/></label>
+<label>Pagos fraccionados IRPF <span class="sub">(periodo seleccionado)</span><input id="fullPrepayments" min="0" step="0.01" type="number" value="0"/></label>
+<p class="hint">Introduce las cuotas aquí o como gasto de “Cuotas RETA / mutualidad del titular” validado, pero no en ambos sitios.</p>
+</div>
+</div>
+<div class="card vat-card">
+<div class="section-head"><div><p class="eyebrow">05 · IVA</p><h2>Operaciones de IVA</h2></div><span class="mode-label">Registro separado</span></div>
+<p class="hint">Registra aquí las operaciones con su base y tipo. La clasificación fiscal es manual: selecciona únicamente una opción que hayas comprobado para esa operación. Si tienes dudas, déjala pendiente.</p>
+<h3 class="vat-heading">Ventas y servicios emitidos</h3>
+<div aria-live="polite" class="rows" id="vatSalesRows"></div>
+<button class="add-row" id="addVatSale" type="button">+ Añadir operación emitida</button>
+<h3 class="vat-heading vat-subhead">Compras, gastos e importaciones</h3>
+<div aria-live="polite" class="rows" id="vatPurchaseRows"></div>
+<button class="add-row" id="addVatPurchase" type="button">+ Añadir operación recibida</button>
+<p class="hint">En compras intracomunitarias e inversión del sujeto pasivo, el motor calcula la autorrepercusión a partir de la base y el tipo introducidos. En importaciones se introduce manualmente la cuota liquidada en aduanas. El porcentaje deducible también es manual y no acredita el derecho legal a deducir.</p>
+</div>
+<div class="card result-card">
+<p class="eyebrow">RESUMEN ARITMÉTICO DE IVA</p>
+<div class="result-lines">
+<div><span>IVA repercutido en ventas nacionales</span><b id="vatOutput">—</b></div>
+<div><span>IVA autorrepercutido</span><b id="vatSelfAssessed">—</b></div>
+<div><span>IVA soportado registrado</span><b id="vatInputTotal">—</b></div>
+<div><span>IVA soportado deducible introducido</span><b id="vatDeductible">—</b></div>
+<div><span>IVA soportado no deducible</span><b id="vatNonDeductible">—</b></div>
+<div class="total"><span>Saldo aritmético (repercutido + autorrepercutido − deducible)</span><b id="vatNet">—</b></div>
+</div>
+<p aria-live="polite" class="hint" id="vatPendingSummary"></p>
+<div class="notice warning">No es una liquidación del modelo 303. No calcula prorrata, regularizaciones, rectificaciones, devengo/cobro, regímenes especiales, OSS/IOSS, ni límites o requisitos de deducción. Las operaciones pendientes no generan cuota automática.</div>
+</div>
+<div class="card result-card">
+<p class="eyebrow">DINERO DISPONIBLE ESTIMADO</p>
+<div aria-live="polite" class="net-summary"><div class="net-annual"><span>NETO DISPONIBLE AL AÑO</span><strong id="fullNetAnnual">Pendiente</strong></div><div class="net-monthly"><span>NETO DISPONIBLE AL MES</span><strong id="fullNetMonthly">Pendiente</strong><small>Media anual ÷ 12</small></div></div>
+<p class="muted">Después de gastos desembolsados, cuota RETA e IRPF incremental estimado atribuible a la actividad. La media mensual es el neto anual dividido entre 12. Si aparece «Pendiente», revisa la comunidad autónoma y los datos fiscales del bloque IRPF.</p>
+<div class="net-breakdown-wrap"><table class="net-breakdown"><thead><tr><th>Desglose</th><th>Anual</th><th>Media mensual</th></tr></thead><tbody><tr><th scope="row">Ingresos</th><td id="fullIncomeOut">—</td><td id="fullIncomeMonthlyOut">—</td></tr><tr><th scope="row">Gastos desembolsados</th><td id="fullExpensesOut">—</td><td id="fullExpensesMonthlyOut">—</td></tr><tr><th scope="row">Cuotas RETA</th><td id="fullRetaOut">—</td><td id="fullRetaMonthlyOut">—</td></tr><tr class="subtotal"><th scope="row">Antes de IRPF</th><td id="fullBeforeTaxAnnual">—</td><td id="fullBeforeTaxMonthly">—</td></tr><tr><th scope="row">IRPF incremental estimado</th><td id="fullIrpfImpact">Pendiente</td><td id="fullIrpfMonthlyImpact">Pendiente</td></tr><tr class="net-total"><th scope="row">NETO DISPONIBLE</th><td id="fullNetAnnualBreakdown">Pendiente</td><td id="fullNetMonthlyBreakdown">Pendiente</td></tr></tbody></table></div><p class="hint">Amortización fiscal incluida en el cálculo de IRPF: <strong id="fullAmortizationOut">—</strong>. No es una salida de caja y no se resta del dinero disponible.</p>
+<div class="notice warning" id="fullNetEstimateNotice" aria-live="polite">Estimación parcial, no liquidación oficial. El IRPF incremental compara la cuota estimada con actividad frente a la cuota estimada sin esa actividad, manteniendo las otras rentas introducidas. No se resta dos veces lo ya pagado mediante retenciones o pagos fraccionados. IVA excluido.</div>
+</div>
+</section><section aria-labelledby="irpfHeading" class="card irpf-card">
+<div class="section-head"><div><p class="eyebrow">IMPUESTO SOBRE LA RENTA</p><h2 id="irpfHeading">Estimación parcial de IRPF</h2></div><span class="mode-label">Ejercicio <span id="irpfYear">2026</span></span></div><p class="hint">DINAR estima el IRPF adicional atribuible a tu actividad. No calcula todas las deducciones personales ni reproduce el Modelo 100.</p>
+<p class="hint">Estos parámetros afinan la estimación de IRPF que se utiliza para calcular el neto disponible. No pretenden reproducir una declaración de la Renta. Las cuotas RETA se restan una sola vez.</p>
+<div class="form-grid">
+<label>Rendimiento neto fiscal calculado desde la actividad (€)<input id="irpfActivityBefore" readonly="" step="0.01" type="number" value="0"/></label>
+<label>Rendimiento neto reducido de otras rentas generales (€)<input id="irpfOtherGeneral" min="0" step="0.01" type="number" value="0"/><small>Introduce el importe anual que se integra en la base general (por ejemplo, trabajo o alquiler tras gastos y reducciones aplicables); no el bruto ni el dinero recibido en cuenta.</small></label>
+<label>Base liquidable anual del ahorro (€)<input id="irpfSavings" min="0" step="0.01" type="number" value="0"/><small>Intereses, dividendos y ganancias patrimoniales después de los ajustes que correspondan; no el total bruto cobrado.</small></label>
+<label>Otras reducciones de la base general (€)<input id="irpfGeneralBaseReductions" min="0" step="0.01" type="number" value="0"/><small>Importe anual de reducciones aplicables a la base general que no estén ya descontadas en las otras rentas ni en la actividad. No introduzcas aquí deducciones de cuota.</small></label>
+<label>Mínimo personal y familiar estatal (€)<input id="irpfStateMinimum" min="0" step="0.01" type="number" value="5550"/><small>Incluye los mínimos por edad, descendientes, ascendientes y discapacidad que correspondan.</small></label>
+<label>Mínimo personal y familiar autonómico (€)<input id="irpfAutonomousMinimum" min="0" step="0.01" type="number" value="5790"/><small>Se propone el mínimo básico de tu comunidad. Ajusta el total si tienes circunstancias familiares o personales adicionales.</small></label>
+<label>Otras retenciones no registradas en facturas (€)<input id="irpfWithholding" min="0" step="0.01" type="number" value="0"/></label>
+<label>Otros pagos fraccionados no registrados en actividad (€)<input id="irpfPrepayments" min="0" step="0.01" type="number" value="0"/></label>
+</div>
+<p aria-live="polite" class="hint" id="irpfActivitySource">El rendimiento fiscal se calculará desde los importes de actividad.</p>
+<label class="checkline"><input checked="" id="irpfApplyDifficult" type="checkbox"/> Aplicar gastos de difícil justificación (10%, máximo 3.000 € en estimación directa simplificada en 2026)</label>
+<div class="subsection">
+<h3 class="vat-heading">Reducción por inicio de actividad · 20%</h3>
+<p class="hint">Reducción del artículo 32.3 de la Ley del IRPF. Se aplica al rendimiento neto positivo en el primer ejercicio con resultado positivo y en el siguiente, con base máxima de 100.000 €. No es un gasto ni una deducción directa de la cuota.</p>
+<label class="checkline"><input id="irpfApplyStartup" type="checkbox"/> Solicitar reducción por inicio de actividad</label>
+<div class="form-grid">
+<label>Fecha de inicio de la actividad<input id="irpfStartDate" min="2013-01-01" type="date"/></label>
+<label>Año del primer rendimiento neto positivo<input id="irpfFirstPositiveYear" max="2027" min="2013" placeholder="Ej. 2026" step="1" type="number"/></label>
+<label>¿Ejerciste otra actividad económica en el año anterior al inicio?<select id="irpfPreviousActivity"><option value="unknown">No lo sé / pendiente</option><option value="no">No</option><option value="yes">Sí</option><option value="ceased-no-positive">Sí, pero cesó sin obtener rendimiento neto positivo</option></select></label>
+<label>¿Más del 50% de los ingresos del ejercicio procede de una persona o entidad para la que trabajaste por cuenta ajena en el año anterior al inicio?<select id="irpfFormerEmployer"><option value="unknown">No lo sé / pendiente</option><option value="no">No</option><option value="yes">Sí</option></select></label>
+<label>Otras reducciones previas de actividad (art. 32.1 / 32.2) (€)<input id="irpfPriorActivityReductions" min="0" step="0.01" type="number" value="0"/></label>
+</div>
+<p aria-live="polite" class="hint" id="irpfStartupNotice">Activa la reducción e indica los datos para comprobar los requisitos.</p>
+</div>
+
+<div class="result-lines">
+<div><span>Gastos de difícil justificación aplicados</span><b id="irpfDifficultOut">—</b></div>
+<div><span>Reducción por inicio de actividad (20%)</span><b id="irpfStartupOut">—</b></div>
+<div><span>Cuota estatal general</span><b id="irpfStateQuota">—</b></div>
+<div><span>Cuota autonómica general</span><b id="irpfAutonomousQuota">—</b></div>
+<div><span>Otras reducciones de base general</span><b id="irpfGeneralBaseReductionsOut">—</b></div><div><span>Base liquidable general estimada</span><b id="irpfGeneralBaseOut">—</b></div><div><span>Cuota estimada base del ahorro</span><b id="irpfSavingsQuota">—</b></div>
+<div><span>Deducciones estatales aplicadas</span><b id="irpfStateDeductionsOut">—</b></div>
+<div><span>Deducciones autonómicas aplicadas</span><b id="irpfAutonomousDeductionsOut">—</b></div>
+<div><span>Cuota estimada después de deducciones</span><b id="irpfGrossQuota">—</b></div>
+<div><span>Anticipos registrados</span><b id="irpfAdvances">—</b></div>
+<div class="total"><span>Saldo provisional tras deducciones y anticipos</span><b id="irpfBalance">—</b></div>
+</div>
+<p aria-live="polite" class="hint" id="irpfNotice">Selecciona o confirma tu comunidad autónoma para afinar la estimación del IRPF.</p>
+<div class="notice warning">No es una liquidación de Renta ni una cuota diferencial definitiva. En esta versión solo están incorporadas las escalas general estatal, general andaluza y del ahorro, con mínimos agregados. Faltan otras reducciones, compensaciones, deducciones de cuota, tributación conjunta y circunstancias familiares detalladas. El modelo 130 no se calcula automáticamente.</div>
+</section><section class="card explanation"><p class="eyebrow">TRANSPARENCIA</p><h2>Qué calcula esta versión</h2><p>DINAR estima el dinero que queda después de los gastos de actividad, la cuota RETA y el IRPF atribuible estimado. No es un simulador del Modelo 100 ni sustituye una liquidación tributaria o de Seguridad Social.</p><p>Los parámetros fiscales se mantendrán separados del código y solo se incorporarán tras verificarlos con AEAT, Seguridad Social y BOE.</p></section></section><footer>DINAR AUTÓNOMOS · v1.3.0 · Estimación orientativa de neto mensual y anual</footer></main></div>
+<script src="./app.js" type="module"></script>
+</body></html>
