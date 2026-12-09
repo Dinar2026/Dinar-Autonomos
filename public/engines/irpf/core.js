@@ -53,8 +53,8 @@ export function calculateStartupReduction(input = {}) {
   const startDate = String(input.startDate || '');
   const startYear = Number(startDate.slice(0, 4));
   const firstPositiveYear = Number(input.firstPositiveYear);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !Number.isInteger(startYear) || startYear < 2013 || startYear > year) {
-    return { eligible: false, amount: 0, reason: 'Indica una fecha de inicio válida desde 01/01/2013 y no posterior al ejercicio.' };
+  if (!/^(\d{4}-(0[1-9]|1[0-2])|\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01]))$/.test(startDate) || !Number.isInteger(startYear) || startYear < 2013 || startYear > year) {
+    return { eligible: false, amount: 0, reason: 'Indica el mes y año de inicio válidos, desde 01/2013 y no posteriores al ejercicio.' };
   }
   if (!Number.isInteger(firstPositiveYear) || firstPositiveYear < startYear || ![firstPositiveYear, firstPositiveYear + 1].includes(year)) {
     return { eligible: false, amount: 0, reason: 'La reducción solo corresponde al primer ejercicio con rendimiento positivo y al siguiente. Indica el año del primer rendimiento positivo.' };

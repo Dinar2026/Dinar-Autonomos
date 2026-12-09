@@ -1,4 +1,4 @@
-# DINAR AUTÓNOMOS — v1.5.0
+# DINAR AUTÓNOMOS — v2.0.2
 
 Calculadora local para estimar cuánto dinero queda disponible a un trabajador autónomo en España, después de gastos de actividad, cotización RETA e IRPF incremental estimado.
 
@@ -169,3 +169,11 @@ Las categorías de ingresos y gastos del desglose siguen seleccionables porque s
 - El checkbox de Parámetros pasa a ser informativo y se actualiza automáticamente; no constituye una tercera vía de activación manual.
 - Al marcar la casilla principal se limpian los datos de inicio anteriores para evitar contradicciones.
 - Versión de carpeta, ZIP, package.json, README y pie de la aplicación: 2.0.1.
+
+
+## v2.0.2 — activación persistente y fecha de inicio simplificada
+
+- La casilla principal de inicio de actividad es la fuente de verdad para la vía de confirmación manual. Si se restaura marcada desde el almacenamiento local y no hay datos de inicio en Parámetros, la confirmación manual se reconstruye automáticamente; no depende de un campo oculto que pudiera perderse al recargar.
+- La vía de Parámetros sigue requiriendo que se completen los datos de elegibilidad.
+- La fecha de inicio solicita solo mes y año (`input type=month`); el motor valida el formato `AAAA-MM`.
+- Versión de carpeta, ZIP, package.json, README y pie de la aplicación: 2.0.2.

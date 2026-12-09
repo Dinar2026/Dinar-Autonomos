@@ -369,7 +369,7 @@ function updateIrpf() {
       activityNetBeforeDifficultExpenses:Number($('irpfActivityBefore').value),
       applyDifficultExpenses:true,
       activityNet:Number($('irpfActivityBefore').value),
-      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfStartupManual').value==='yes', activityStartDate:$('irpfStartDate').value,
+      applyStartupReduction:$('irpfApplyStartup').checked, startupManualConfirmation:$('irpfApplyStartup').checked && !$('irpfStartDate').value && !$('irpfFirstPositiveYear').value, activityStartDate:$('irpfStartDate').value,
       firstPositiveYear:$('irpfFirstPositiveYear').value, previousYearActivity:$('irpfPreviousActivity').value,
       formerEmployerShareOver50:$('irpfFormerEmployer').value==='no'?false:$('irpfFormerEmployer').value==='yes'?true:null, priorActivityReductions:number('irpfPriorActivityReductions'), otherGeneralIncome:number('irpfOtherGeneral'), generalBaseReductions:number('irpfGeneralBaseReductions'), savingsBase:number('irpfSavings'),
       stateMinimum:number('irpfStateMinimum'), autonomousMinimum:number('irpfAutonomousMinimum'),

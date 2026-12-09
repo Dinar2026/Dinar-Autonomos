@@ -200,3 +200,16 @@ test('startup reduction lowers incremental IRPF and therefore increases availabl
   assert.ok(withStartup.withActivity.startupReduction===10000);
   assert.ok(withoutStartup.incrementalIrpf>withStartup.incrementalIrpf);
 });
+
+
+test('startup reduction accepts month-year start date without a day', () => {
+  const result = calculateStartupReduction({year:2026,enabled:true,activityNet:50000,startDate:'2025-05',firstPositiveYear:2026,previousYearActivity:'no',formerEmployerShareOver50:false});
+  assert.equal(result.eligible,true);
+  assert.equal(result.amount,10000);
+});
+
+test('startup reduction rejects invalid month-year dates', () => {
+  const result = calculateStartupReduction({year:2026,enabled:true,activityNet:50000,startDate:'2025-13',firstPositiveYear:2026,previousYearActivity:'no',formerEmployerShareOver50:false});
+  assert.equal(result.eligible,false);
+  assert.equal(result.amount,0);
+});
