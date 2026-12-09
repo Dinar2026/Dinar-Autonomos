@@ -111,6 +111,13 @@ test('startup reduction applies 20% in first positive year and caps the base at 
   assert.equal(result.activityNet,100000);
 });
 
+test('manual startup confirmation applies the 20 percent reduction without parameter dates', () => {
+  const result = calculateIrpf({year:2026,territory:'common',region:'andalusia',irpfRegime:'direct-normal',activityNet:50000,applyStartupReduction:true,startupManualConfirmation:true});
+  assert.equal(result.startupReduction,10000);
+  assert.equal(result.activityNet,40000);
+  assert.match(result.startupEligibility.reason,/confirmación manual/);
+});
+
 test('startup reduction also applies in the year after the first positive year', () => {
   const result = calculateStartupReduction({year:2027,enabled:true,activityNet:50000,startDate:'2025-03-01',firstPositiveYear:2026,previousYearActivity:'no',formerEmployerShareOver50:false});
   assert.equal(result.eligible,true);

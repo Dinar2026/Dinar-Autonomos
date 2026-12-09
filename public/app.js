@@ -219,6 +219,10 @@ function restoreLocalState(state) {
     if (!element || !saved) continue;
     if (element.type === 'checkbox') element.checked = Boolean(saved.checked);
     else if ('value' in saved) element.value = String(saved.value);
+    if (element.tagName === 'SELECT' && element.selectedOptions[0]?.disabled) {
+      const firstAvailable = [...element.options].find(option => !option.disabled);
+      if (firstAvailable) element.value = firstAvailable.value;
+    }
   }
   for (const [id, rows] of Object.entries({ incomeRows: state.incomes, expenseRows: state.expenses, assetRows: state.assets, vatSalesRows: state.vatSales, vatPurchasesRows: state.vatPurchases })) {
     const container = $(id);
@@ -365,7 +369,7 @@ function updateIrpf() {
       activityNetBeforeDifficultExpenses:Number($('irpfActivityBefore').value),
       applyDifficultExpenses:true,
       activityNet:Number($('irpfActivityBefore').value),
-      applyStartupReduction:$('irpfApplyStartup').checked, activityStartDate:$('irpfStartDate').value,
+      applyStartupReduction:$('irpfApplyStartup').checked && $('irpfStartupEnabled').checked, startupManualConfirmation:$('irpfStartupManual').value==='yes', activityStartDate:$('irpfStartDate').value,
       firstPositiveYear:$('irpfFirstPositiveYear').value, previousYearActivity:$('irpfPreviousActivity').value,
       formerEmployerShareOver50:$('irpfFormerEmployer').value==='no'?false:$('irpfFormerEmployer').value==='yes'?true:null, priorActivityReductions:number('irpfPriorActivityReductions'), otherGeneralIncome:number('irpfOtherGeneral'), generalBaseReductions:number('irpfGeneralBaseReductions'), savingsBase:number('irpfSavings'),
       stateMinimum:number('irpfStateMinimum'), autonomousMinimum:number('irpfAutonomousMinimum'),
@@ -472,6 +476,23 @@ function updateProfile() {
   const heading=document.createElement('strong'); heading.textContent=result.valid?'Configuración guardada · elegibilidad no verificada':'Revisa la configuración'; box.append(heading);
   const list=document.createElement('ul'); [...result.errors,...result.warnings].forEach(message=>{const item=document.createElement('li');item.textContent=message;list.append(item);});box.append(list);
 }
+function syncStartupControls(source) {
+  const quick=$('irpfApplyStartup'), parameter=$('irpfStartupEnabled');
+  const fields=['irpfStartDate','irpfFirstPositiveYear','irpfPreviousActivity','irpfFormerEmployer','irpfPriorActivityReductions'];
+  const hasDetails=Boolean($('irpfStartDate').value || $('irpfFirstPositiveYear').value || $('irpfPreviousActivity').value!=='unknown' || $('irpfFormerEmployer').value!=='unknown' || Number($('irpfPriorActivityReductions').value)>0);
+  if(source==='quick' && quick.checked) {
+    fields.forEach(id=>{ const el=$(id); if(el.tagName==='SELECT') el.value='unknown'; else el.value=''; });
+    $('irpfPriorActivityReductions').value='0'; $('irpfStartupManual').value='yes'; parameter.checked=true;
+  } else if(source==='quick' && !quick.checked) {
+    parameter.checked=false; $('irpfStartupManual').value='no';
+  } else if(source==='parameter') {
+    quick.checked=parameter.checked; $('irpfStartupManual').value=parameter.checked && !hasDetails ? 'yes' : 'no';
+  } else if(source==='details') {
+    if(hasDetails) { parameter.checked=true; quick.checked=true; $('irpfStartupManual').value='no'; }
+    else if(!parameter.checked) { quick.checked=false; $('irpfStartupManual').value='no'; }
+  }
+}
+
 function update() {
   updateProfile();
   refreshAssetCategories();
@@ -492,6 +513,10 @@ function update() {
 }
 document.querySelectorAll('.mode-tab').forEach(button=>button.addEventListener('click',()=>{setMode(button.dataset.mode);update();}));
 document.querySelectorAll('.main-tab').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.tab)));
+$('irpfStartupManual').value='no';
+$('irpfApplyStartup').addEventListener('change',()=>{syncStartupControls('quick');update();});
+$('irpfStartupEnabled').addEventListener('change',()=>{syncStartupControls('parameter');update();});
+['irpfStartDate','irpfFirstPositiveYear','irpfPreviousActivity','irpfFormerEmployer','irpfPriorActivityReductions'].forEach(id=>['input','change'].forEach(eventName=>$(id).addEventListener(eventName,()=>{syncStartupControls('details');update();})));
 $('quickAllExpensesDeductible').addEventListener('change',()=>{ $('quickTaxExpenses').disabled=$('quickAllExpensesDeductible').checked; update(); });
 $('irpfAutonomousMinimum').addEventListener('input',()=>{ $('irpfAutonomousMinimum').dataset.userEdited='true'; });
 document.querySelectorAll('#quickPanel input,#quickPanel select,#fullPanel input,#fullPanel select,.profile input,.profile select,#retaMonths,#retaGenericRate,#retaProvisionalBase,#quickTaxExpenses,#quickWithholding,#quickAllExpensesDeductible,#irpfOtherGeneral,#irpfSavings,#irpfGeneralBaseReductions,#irpfStateMinimum,#irpfAutonomousMinimum,#irpfWithholding,#irpfPrepayments,#irpfApplyStartup,#irpfStartDate,#irpfFirstPositiveYear,#irpfPreviousActivity,#irpfFormerEmployer,#irpfPriorActivityReductions').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update);});

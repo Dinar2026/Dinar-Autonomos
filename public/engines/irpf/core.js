@@ -45,6 +45,11 @@ export function calculateStartupReduction(input = {}) {
   if (!input.enabled) return { eligible: false, amount: 0, reason: 'No solicitada.' };
   const year = Number(input.year);
   const net = amount(input.activityNet, 'Rendimiento neto previo a reducción por inicio');
+  if (input.manualConfirmation === true) {
+    if (net <= 0) return { eligible: false, amount: 0, reason: 'No hay rendimiento neto positivo sobre el que aplicar la reducción.' };
+    const base = Math.min(net, 100000);
+    return { eligible: true, amount: round(base * 0.20), base: round(base), manualConfirmation: true, reason: 'Reducción aplicada por confirmación manual del usuario. Comprueba que cumples todos los requisitos legales del artículo 32.3 LIRPF.' };
+  }
   const startDate = String(input.startDate || '');
   const startYear = Number(startDate.slice(0, 4));
   const firstPositiveYear = Number(input.firstPositiveYear);
@@ -108,7 +113,7 @@ export function calculateIrpf(input = {}) {
   const activityNetBeforeStartup = Math.max(0, round(activityNet - priorActivityReductions));
   const startup = calculateStartupReduction({
     year, enabled: input.applyStartupReduction === true, activityNet: activityNetBeforeStartup,
-    startDate: input.activityStartDate, firstPositiveYear: input.firstPositiveYear,
+    startDate: input.activityStartDate, firstPositiveYear: input.firstPositiveYear, manualConfirmation: input.startupManualConfirmation === true,
     previousYearActivity: input.previousYearActivity, formerEmployerShareOver50: input.formerEmployerShareOver50
   });
   activityNet = Math.max(0, round(activityNetBeforeStartup - startup.amount));

@@ -136,3 +136,26 @@ Preparado para GitHub Pages mediante el workflow incluido. No se publica automá
 - Cuando se aplica, muestra el importe de reducción del rendimiento y el ahorro estimado de IRPF anual y mensual.
 - Se explica expresamente que la reducción no incrementa el neto un 20%: reduce la base/rendimiento sujeto a IRPF y el neto mejora por el impuesto ahorrado.
 - Añadidas pruebas de motor y de interfaz para comprobar el efecto en el IRPF incremental.
+
+
+## v1.9.0 — Opciones sin cálculo
+
+En Parámetros, las opciones cuyo tratamiento fiscal todavía no está implementado permanecen visibles pero deshabilitadas. Esto evita que el usuario seleccione perfiles, actividades, territorios o regímenes que producirían una estimación parcial o engañosa.
+
+- Perfil calculado: autónomo individual.
+- Actividades disponibles en el motor general: profesional y empresarial.
+- Territorios con escala IRPF: territorio común y Canarias.
+- Regímenes IRPF disponibles: estimación directa simplificada y normal.
+- El selector de régimen de IVA queda deshabilitado e informativo: el libro de operaciones realiza cálculos aritméticos independientes y todavía no aplica reglas por régimen.
+- Ejercicio 2027 permanece visible pero deshabilitado hasta validar sus parámetros.
+
+Las categorías de ingresos y gastos del desglose siguen seleccionables porque sí alimentan el cálculo de importes cuando se marcan y validan conforme a las reglas de la aplicación.
+
+## v2.0.0 — sincronización de reducción por inicio de actividad
+
+- La casilla de Calculadora y el selector de Parámetros están sincronizados.
+- Activar manualmente en Calculadora activa el selector de Parámetros y limpia fecha, año de primer rendimiento positivo y respuestas anteriores para evitar contradicciones.
+- En ese caso se interpreta como confirmación manual del usuario de que cumple los requisitos; el motor aplica el 20% sobre el rendimiento positivo, con base máxima de 100.000 €, y muestra un aviso para verificar los requisitos legales.
+- Introducir datos de inicio en Parámetros activa ambas casillas y utiliza la comprobación de elegibilidad con los datos aportados.
+- Desactivar cualquiera de los selectores desactiva la reducción en ambos lugares.
+- Si faltan datos en la vía de comprobación, no se aplica automáticamente.

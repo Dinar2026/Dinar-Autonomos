@@ -111,3 +111,35 @@ test('startup checkbox explains the taxable-profit reduction and displays applic
   assert.match(calculator, /id=\"quickStartupSaving\"/);
   assert.match(calculator, /no aumenta el neto un 20%/);
 });
+
+test('unsupported profile, activity, territory and tax-regime options remain visible but cannot be selected', () => {
+  const parameters = html.split('id="parametersPanel"')[1];
+  for (const value of ['societario','colaborador','agrario','artista','other']) {
+    assert.match(parameters, new RegExp(`<option disabled value="${value}"`), `${value} should be visible but disabled`);
+  }
+  for (const value of ['agricultural','artistic']) {
+    assert.match(parameters, new RegExp(`<option disabled value="${value}"`), `${value} should be visible but disabled`);
+  }
+  for (const value of ['ceuta','melilla','foral','objective','not-applicable','2027']) {
+    assert.match(parameters, new RegExp(`<option disabled value="${value}"`), `${value} should be visible but disabled`);
+  }
+  assert.match(parameters, /<select disabled id="vatRegime"/);
+  assert.match(parameters, /La selección de régimen aún no modifica esos cálculos/);
+});
+
+test('restored saved values cannot keep a disabled unsupported select option selected', async () => {
+  const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /element\.selectedOptions\[0\]\?\.disabled/);
+  assert.match(app, /find\(option => !option\.disabled\)/);
+});
+
+
+test('startup reduction has a synchronized parameter toggle and manual calculator override state', async () => {
+  const app = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(html, /id="irpfStartupEnabled"/);
+  assert.match(html, /id="irpfStartupManual"/);
+  assert.match(app, /syncStartupControls\('quick'\)/);
+  assert.match(app, /syncStartupControls\('parameter'\)/);
+  assert.match(app, /syncStartupControls\('details'\)/);
+  assert.match(app, /startupManualConfirmation:\$\('irpfStartupManual'\)\.value==='yes'/);
+});
